@@ -1,66 +1,74 @@
 # Contributing to Vehicle Price Predictions
- 
+
 This outlines how to propose a change to Vehicle Price Predictions.
- 
+
 ### Fixing typos
- 
+
 Small typos or grammatical errors in documentation may be edited directly using
 the GitHub web interface, so long as the changes are made in the _source_ file.
- 
+
 *  YES: you edit the Quarto source file `analysis/vehicle-price-prediction.qmd`.
 *  NO: you edit the rendered `analysis/vehicle-price-prediction.html` or `docs/index.html`.
+
 ### Prerequisites
- 
+
 Before you make a substantial pull request, you should always file an issue and
 make sure someone from the team agrees that it's a problem. If you've found a
 bug, create an associated issue and illustrate the bug with a minimal
 [reprex](https://www.tidyverse.org/help/#reprex).
- 
+
 ### Setting up the project
- 
+
 We develop in the same Docker container that users run the analysis in,
 so everyone uses the same software and package versions.
 First follow [How to run the analysis in the README](README.md#how-to-run-the-analysis)
 (install Docker, clone the repository, make an ssh key, and download the image).
 Run all the commands below from the root of this repository.
- 
+
 ### Working in the container
- 
+
 We edit and run the code inside the container, by connecting Positron to it over ssh.
 Your project folder is shared with the container at `/workspace`,
 so a file you change there changes on your computer too.
- 
+
 <details>
 <summary><strong>Once, before your first connection</strong></summary>
+
 1. Install [Positron](https://positron.posit.co/download.html) on your computer.
    Its **Remote SSH** feature, which connects to the container, comes built in,
    so you don't need to install an extension.
 2. Make sure you followed [How to run the analysis in the README](README.md#how-to-run-the-analysis):
    you have an ssh key at `~/.ssh/id_ed25519.pub` and you ran `docker compose pull`.
 3. Check that Git knows who you are on your computer:
-``` bash
-git config --global user.email
-```
- 
-   It should print the email of your GitHub account.
-   If it prints nothing, set your name and email:
- 
-``` bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-```
- 
+
+   ``` bash
+   git config --global user.name
+   git config --global user.email
+   ```
+
+   The first command should print your name,
+   and the second should print the email of your GitHub account.
+   If either prints nothing, set your name and email:
+
+   ``` bash
+   git config --global user.name "Your Name"
+   git config --global user.email "you@example.com"
+   ```
+
    `docker-compose.yml` shares your `~/.gitconfig` with the container,
    so the commits you make there count as yours.
- 
+
 </details>
+
 <details>
 <summary><strong>Each time you work on the project</strong></summary>
+
 1. In a terminal, in the root of this repository, start the container in the background:
-``` bash
-docker compose up -d
-```
- 
+
+   ``` bash
+   docker compose up -d
+   ```
+
    `docker compose ps` should list `analysis-env` as running.
 2. In Positron, open the Command Palette
    (`Cmd+Shift+P` on Mac, `Ctrl+Shift+P` on Windows).
@@ -93,13 +101,16 @@ docker compose up -d
 7. Work as usual. The Terminal, the Console and the **Render** button all run inside the container.
 8. When you are done, close the Positron window,
    then stop and remove the container in a terminal on your computer:
-``` bash
-docker compose down
-```
- 
+
+   ``` bash
+   docker compose down
+   ```
+
 </details>
+
 <details>
 <summary><strong>If it doesn't connect</strong></summary>
+
 * **`~/.ssh/id_ed25519.pub` is a folder:** Docker made it because the key didn't exist yet.
   Run `docker compose down`, delete that folder, make the key
   (see [1. Make an ssh key in the README](README.md#1-make-an-ssh-key)), and start again.
@@ -117,17 +128,19 @@ docker compose down
   so the workflow publishes a fixed image.
 * **Port 2222 is already in use:** change the first `2222` in `docker-compose.yml`
   to another number (e.g. `2223`), and connect to that port instead.
+
 More detail: [Working in a container over ssh with Positron](https://ubc-dsci.github.io/reproducible-and-trustworthy-workflows-for-data-science/lectures/containers-ssh-positron.html).
- 
+
 </details>
+
 To re-run the analysis and render the report without opening the container in Positron:
- 
+
 ``` bash
 docker compose run --rm analysis-env uv run quarto render analysis/vehicle-price-prediction.qmd
 ```
- 
+
 ### Adding or updating a package
- 
+
 On a new branch, add the package with `uv add <package>==<version>`
 (this pins the version in `pyproject.toml` and updates `uv.lock`),
 then commit the changed `pyproject.toml` and `uv.lock` together and push them.
@@ -136,29 +149,34 @@ and commits the new `sha-` tag to the `image:` line of `docker-compose.yml`
 on your branch.
 When the workflow finishes,
 get that commit and download the new image:
- 
+
 ``` bash
 git pull
 docker compose pull
 ```
- 
+
 Then merge the branch into `main` in a pull request.
 The merge builds the image once more and commits a new tag to `main`.
 When that run finishes, everyone runs `git pull` on `main` and `docker compose pull` again.
- 
+
 ### Publishing the report
- 
+
 The report on GitHub Pages is a copy of the rendered report in `docs/index.html`.
-Each time you re-render the report, copy it there again, commit and push:
- 
+Each time you re-render the report, copy it there again, then commit and push:
+
 ``` bash
 cp analysis/vehicle-price-prediction.html docs/index.html
+git add analysis/vehicle-price-prediction.html docs/index.html
+git commit -m "Update the rendered report"
+git push
 ```
- 
+
+Do this on a branch, as described in the pull request process below, and push that branch instead of `main`.
+
 The report is one self-contained HTML file (`embed-resources: true`), so it still shows its figures and styling after you copy it. After a few minutes, check that the new version shows in full at https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/.
- 
+
 ### Pull request process
- 
+
 *  Create a new Git branch for each pull request (PR), starting from an
    up-to-date `main`. Do not commit directly to `main`.
 *  Give the branch a short name that describes the work,
@@ -171,36 +189,36 @@ The report is one self-contained HTML file (`embed-resources: true`), so it stil
    Link the related issue (e.g., "Closes #12").
 *  At least one other team member must review and approve the PR before it is merged.
 *  New code should follow the PEP8 [style guide](https://peps.python.org/pep-0008/).
+
 ### Code of Conduct
- 
+
 Please note that this project is released with a [Contributor Code of
 Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to
 abide by its terms.
- 
+
 ### AI Policy
 "AI" herein refers to generative AI tools like large language models (LLMs) that can generate, edit, and review software code, create and manipulate images, or generate human-like communication.
- 
+
 #### Responsibility
 You are responsible for any code you submit to the Vehicle Price Predictions repositories, regardless of whether it was manually written or generated by AI. You must understand and be able to explain the code you submit as well as the existing related code. It is not acceptable to submit a patch that you cannot understand and explain yourself. In explaining your contribution, do not use AI to automatically generate descriptions.
- 
+
 #### Disclosure
 You must disclose whether AI has been used to assist in the development of your pull request. If so, you must document which tool(s) have been used, how they were used, and specify what code or text is AI generated. We will reject any pull request that does not include the disclosure.
- 
+
 #### Code Quality
 Code generated by AI can be of low quality. Contributors are expected to submit code of high quality. We will reject pull requests that we consider low-quality or insufficiently reviewed. Do not waste developers' time by submitting code that is fully or mostly generated by AI, and does not meet our standards.
- 
+
 #### Copyright
 Copyright is outlined in [`LICENSE.md`](LICENSE.md). Code generated by AI may infringe on copyright and it is the submitter's responsibility to not infringe. We reserve the right to reject any pull requests, AI generated or not, where copyright is in question.
- 
+
 #### Communication
 When interacting with developers in any capacity, do not use AI to speak for you, except for translation or grammar editing.
- 
+
 #### AI Agents
 The use of an AI agent that writes code and then submits a pull request autonomously is not permitted. A human must check any generated code and submit a pull request according to the 'Responsibility' section above.
- 
+
 ### Attribution
- 
+
 These contributing guidelines were adapted from the [DSCI_522_project-template-breast-cancer-predictor contributing guidelines](https://github.com/UBC-MDS/DSCI_522_project-template-breast-cancer-predictor/blob/1.0.0/CONTRIBUTING.md) and the [dplyr contributing guidelines](https://github.com/tidyverse/dplyr/blob/main/.github/CONTRIBUTING.md).
- 
+
 The AI guidelines were adapted from the [SciPy AI Policy](https://scipy.github.io/devdocs/dev/conduct/ai_policy.html).
- 
