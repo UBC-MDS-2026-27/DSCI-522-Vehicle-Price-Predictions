@@ -10,6 +10,13 @@ the GitHub web interface, so long as the changes are made in the _source_ file.
 *  YES: you edit the Quarto source file `analysis/vehicle-price-prediction.qmd`.
 *  NO: you edit the rendered `analysis/vehicle-price-prediction.html` or `docs/index.html`.
 
+Even a typo fix made in the GitHub web editor needs a branch and a reviewed pull request.
+When GitHub asks where to commit, choose **Create a new branch for this commit and start a pull request**,
+not "Commit directly to the main branch",
+and ask a teammate to review the pull request before it is merged (see the pull request process below).
+The published report only changes after someone re-renders the report and copies it to `docs/index.html`
+(see "Publishing the report").
+
 ### Prerequisites
 
 Before you make a substantial pull request, you should always file an issue and
@@ -24,6 +31,20 @@ so everyone uses the same software and package versions.
 First follow [How to run the analysis in the README](README.md#how-to-run-the-analysis)
 (install Docker, clone the repository, make an ssh key, and download the image).
 Run all the commands below from the root of this repository.
+
+### Where to run commands
+
+Some commands run in a terminal on your computer (Terminal on Mac, PowerShell or Git Bash on Windows),
+and some run in the terminal inside Positron after you connect to the container.
+
+| Where | Commands |
+| --- | --- |
+| Terminal on your computer | `docker compose pull`, `docker compose up -d`, `docker compose ps`, `docker compose down`, `docker compose run --rm analysis-env ...`, `ssh-keygen`, and the `git config --global` checks |
+| Terminal in Positron (connected to the container) | `uv add ...`, `uv run quarto render analysis/vehicle-price-prediction.qmd`, and your `git` commands for branches, commits and pushes |
+
+Docker Compose commands always run on your computer, because the container cannot start or replace itself.
+Inside the container you do not need the `docker compose run --rm analysis-env` prefix.
+If you are not sure where you are, the bottom left corner of Positron shows `SSH: localhost:2222` when you are connected to the container.
 
 ### Working in the container
 
@@ -122,7 +143,26 @@ so a file you change there changes on your computer too.
 * **"Remote host identification has changed":** you are using a new image.
   Run `ssh-keygen -R "[localhost]:2222"`, then connect again.
 * **GitHub asks you to sign in when you push from the container:**
+  if your remote is an HTTPS address (`https://github.com/...`),
   sign in once in the browser window Positron opens. Positron remembers it.
+* **`Permission denied (publickey)` when you push or pull from the container:**
+  this happens when your remote is an SSH address (`git@github.com:...`),
+  and it is different from the browser sign-in above.
+  The container cannot see the key that GitHub knows.
+  1. In a terminal on your computer, run `ssh-add -l`.
+     It should list your GitHub key. If it says there are no identities,
+     add your key with `ssh-add ~/.ssh/id_ed25519`
+     (on a Mac, `ssh-add --apple-use-keychain ~/.ssh/id_ed25519`), and run `ssh-add -l` again.
+  2. On your computer, open the file `~/.ssh/config` (create it if it does not exist)
+     and add these lines, so that the connection to the container forwards your key:
+
+     ```
+     Host localhost
+         ForwardAgent yes
+     ```
+  3. Disconnect Positron (close the window) and connect again.
+  4. In the Positron terminal, run `ssh-add -l`. It should now list the same key.
+     Then try `git push` or `git pull` again.
 * **Linux laptops:** ssh refuses the key because the file belongs to you, not `root`.
   Remove the `#` from the `StrictModes no` line in the `Dockerfile` and push,
   so the workflow publishes a fixed image.
@@ -155,9 +195,17 @@ git pull
 docker compose pull
 ```
 
+Pulling downloads the new image, but it does not replace a container that is already running.
+In a terminal on your computer (not in Positron), start the container again with the new image,
+then close the Positron window and connect again, as in "Each time you work on the project":
+
+``` bash
+docker compose up -d
+```
+
 Then merge the branch into `main` in a pull request.
 The merge builds the image once more and commits a new tag to `main`.
-When that run finishes, everyone runs `git pull` on `main` and `docker compose pull` again.
+When that run finishes, everyone runs `git pull` on `main`, `docker compose pull`, and `docker compose up -d` again, and reconnects Positron.
 
 ### Publishing the report
 
@@ -172,6 +220,14 @@ git push
 ```
 
 Do this on a branch, as described in the pull request process below, and push that branch instead of `main`.
+Pushing the branch does not change the published report.
+The website only updates after the following steps:
+
+1. Open a pull request from your branch into `main`.
+2. A teammate reviews and approves it.
+3. Merge it into `main`.
+4. Wait a few minutes for GitHub Pages to deploy. You can watch the **pages build and deployment** run in the Actions tab.
+5. Open https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/ and check that the new report shows in full, with its figures.
 
 The report is one self-contained HTML file (`embed-resources: true`), so it still shows its figures and styling after you copy it. After a few minutes, check that the new version shows in full at https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/.
 
