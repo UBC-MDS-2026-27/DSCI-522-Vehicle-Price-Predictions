@@ -43,7 +43,7 @@ def main(dataset, file_name, write_to):
             dataset,
             path=file_name,
             output_dir=str(write_to.parent),
-            force_download=True
+            force_download=True,
         )
     )
     if download_path.resolve() != write_to.resolve():
