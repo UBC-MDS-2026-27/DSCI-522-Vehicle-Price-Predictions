@@ -68,7 +68,7 @@ Selling prices are right-skewed (@fig-selling-dist). Price falls quickly as the 
 
 #### Evaluate the model using cross-validation
 ```{python}
-#| label: regression-cv-folds
+#| label: tbl-regression-cv-folds
 #| tbl-cap: "Cross-validation performance of the regression model across five folds. MAE is reported in USD."
 
 cv_summary = pd.read_csv("../results/regression-cross-val-folds-table2.csv")
@@ -78,7 +78,7 @@ cv_summary
 
 #### Summarise cross-validation performance
 ```{python}
-#| label: regression-cv-summary
+#| label: tbl-regression-cv-summary
 #| tbl-cap: "Summary of cross-validation performance (mean and standard deviation across five folds)."
 
 cv_summary_stats = pd.read_csv("../results/regression-cross-val-summary-table3.csv")
@@ -94,7 +94,7 @@ The final model was evaluated on the held-out test set using MAE and R² evaluat
 
 #### Compare with a baseline model
 ```{python}
-#| label: model-comparisson
+#| label: tbl-model-comparisson
 #| tbl-cap: "Comparison of mean cross-validation performance between the median baseline and the linear regression model. MAE is reported in USD."
 model_comparisson  = pd.read_csv("../results/model-comparison-table4.csv")
 model_comparisson
@@ -104,7 +104,7 @@ The linear regression model outperformed the median baseline, reducing mean cros
 
 #### Evaluate on the held-out test set
 ```{python}
-#| label: regression-performance
+#| label: tbl-regression-performance
 #| tbl-cap: "Test set performance of the linear regression model (n = 999). One test observation with a missing selling price was excluded."
 regression_performance = pd.read_csv("../results/regression-test-performance-table5.csv")
 regression_performance

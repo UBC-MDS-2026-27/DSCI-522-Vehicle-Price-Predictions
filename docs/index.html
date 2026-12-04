@@ -2365,13 +2365,18 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </section>
 <section id="evaluate-the-model-using-cross-validation" class="level4">
 <h4 class="anchored" data-anchor-id="evaluate-the-model-using-cross-validation">Evaluate the model using cross-validation</h4>
-<div class="cell" data-tbl-cap="Cross-validation performance of the regression model across five folds. MAE is reported in USD." data-execution_count="2">
-<div id="regression-cv-folds" class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell" data-execution_count="2">
+<div id="tbl-regression-cv-folds" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-regression-cv-folds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 2: Cross-validation performance of the regression model across five folds. MAE is reported in USD.
+</figcaption>
+<div aria-describedby="tbl-regression-cv-folds-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<caption>Cross-validation performance of the regression model across five folds. MAE is reported in USD.</caption>
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -2417,16 +2422,24 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 </section>
 <section id="summarise-cross-validation-performance" class="level4">
 <h4 class="anchored" data-anchor-id="summarise-cross-validation-performance">Summarise cross-validation performance</h4>
-<div class="cell" data-tbl-cap="Summary of cross-validation performance (mean and standard deviation across five folds)." data-execution_count="3">
-<div id="regression-cv-summary" class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell" data-execution_count="3">
+<div id="tbl-regression-cv-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-regression-cv-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 3: Summary of cross-validation performance (mean and standard deviation across five folds).
+</figcaption>
+<div aria-describedby="tbl-regression-cv-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<caption>Summary of cross-validation performance (mean and standard deviation across five folds).</caption>
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -2454,6 +2467,9 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 </section>
 </section>
 <section id="analysis" class="level3">
@@ -2463,13 +2479,18 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 <p>The final model was evaluated on the held-out test set using MAE and R² evaluation metrics for direct comparison with the results of the cross-validation testing. MAE expresses average absolute prediction error in the same units as selling price which makes it easy to interpret for our purposes. R² tells us what percentage of the variation in used vehicle selling price the chosen features account for. To validate the output and understand model performance, we also compared against a median-price baseline using the same five cross validation folds. The median-price baseline was chosen as a simple benchmark to determine whether using manufacturing year and odometer reading improves predicted price.</p>
 <section id="compare-with-a-baseline-model" class="level4">
 <h4 class="anchored" data-anchor-id="compare-with-a-baseline-model">Compare with a baseline model</h4>
-<div class="cell" data-tbl-cap="Comparison of mean cross-validation performance between the median baseline and the linear regression model. MAE is reported in USD." data-execution_count="4">
-<div id="model-comparisson" class="cell-output cell-output-display" data-execution_count="4">
+<div class="cell" data-execution_count="4">
+<div id="tbl-model-comparisson" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-model-comparisson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 4: Comparison of mean cross-validation performance between the median baseline and the linear regression model. MAE is reported in USD.
+</figcaption>
+<div aria-describedby="tbl-model-comparisson-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<caption>Comparison of mean cross-validation performance between the median baseline and the linear regression model. MAE is reported in USD.</caption>
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -2497,17 +2518,25 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 <p>The linear regression model outperformed the median baseline, reducing mean cross-validation MAE from 7,092.95 to 5,229.50, an improvement of approximately 26.3%. This suggests that vehicle year and odometer readings provide useful information for predicting selling prices, although substantial prediction error remains.</p>
 </section>
 <section id="evaluate-on-the-held-out-test-set" class="level4">
 <h4 class="anchored" data-anchor-id="evaluate-on-the-held-out-test-set">Evaluate on the held-out test set</h4>
-<div class="cell" data-tbl-cap="Test set performance of the linear regression model (n = 999). One test observation with a missing selling price was excluded." data-execution_count="5">
-<div id="regression-performance" class="cell-output cell-output-display" data-execution_count="5">
+<div class="cell" data-execution_count="5">
+<div id="tbl-regression-performance" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-regression-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 5: Test set performance of the linear regression model (n = 999). One test observation with a missing selling price was excluded.
+</figcaption>
+<div aria-describedby="tbl-regression-performance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="5">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
-<caption>Test set performance of the linear regression model (n = 999). One test observation with a missing selling price was excluded.</caption>
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -2527,6 +2556,9 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </table>
 
 </div>
+</div>
+</div>
+</figure>
 </div>
 </div>
 <p>Test observations with missing selling prices were excluded from evaluation because their prediction errors could not be calculated. Missing predictor values were replaced using medians learned from the training data.</p>
