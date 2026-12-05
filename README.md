@@ -69,7 +69,7 @@ docker compose run --rm analysis-env uv run --locked python scripts/download_dat
 
 ### 4. Prepare the training and test data
 
-Sample 5,000 records using seed 522 and reserve 20% for testing. The preparation script checks that no vehicle identification number appears in both splits.
+The preparation script corrects known transmission-entry errors and validates the raw data with Pandera. It samples 5,000 records using seed 522, reserves 20% for testing, checks that no vehicle identification number appears in both splits, and checks correlations using only the training data.
 
 ```bash
 docker compose run --rm analysis-env uv run --locked python scripts/clean_validate_split.py --raw-data data/raw/car_prices.csv --train-out data/processed/car_train.csv --test-out data/processed/car_test.csv --sample-size 5000 --test-size 0.2 --seed 522
