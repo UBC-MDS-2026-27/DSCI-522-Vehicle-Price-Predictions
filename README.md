@@ -18,7 +18,7 @@ The [Quarto source](analysis/vehicle-price-prediction.qmd) and [rendered HTML](a
 
 The analysis uses [Vehicle Sales Data on Kaggle](https://www.kaggle.com/datasets/syedanwarafridi/vehicle-sales-data), specifically `car_prices.csv`.
 
-The report downloads the CSV into `data/raw/` when it is missing and reuses it when it already exists. It selects 5,000 records using random seed 522 and splits them into 4,000 training observations and 1,000 test observations before exploratory analysis or learned preprocessing. The splits are saved in `data/processed/`.
+The analysis scripts download the CSV into `data/raw/`, select 5,000 records using random seed 522, and split them into 4,000 training observations and 1,000 test observations before exploratory analysis or learned preprocessing. The prepared splits are saved as `data/processed/car_train.csv` and `data/processed/car_test.csv`. Exploratory figures, summary tables, model evaluation results, and the fitted model are saved in `results/`.
 
 The predictors are vehicle year and odometer reading, and the target is selling price. Missing predictor values are handled with median imputation inside the modelling pipeline. Imputation values are learned only from the relevant training data, including within each cross-validation fold.
 
@@ -26,7 +26,7 @@ The predictors are vehicle year and odometer reading, and the target is selling 
 
 We run the analysis in a Docker container, so everyone uses the same software and package versions. [Git](https://git-scm.com/downloads) and [Docker](https://www.docker.com/) are the only programs you need to install to run the analysis. The image is built from the [Dockerfile](Dockerfile) in this repository. It installs Python 3.12, Quarto 1.11.9, and uv 0.13.7, and then the Python packages declared in [pyproject.toml](pyproject.toml), with the exact versions locked in [uv.lock](uv.lock). The image is published on Docker Hub at [ceilidhmtorrance/dsci-522-vehicle-price-predictions](https://hub.docker.com/r/ceilidhmtorrance/dsci-522-vehicle-price-predictions).
 
-The direct Python dependencies include pandas, scikit-learn, matplotlib, Jupyter, and kagglehub, together with ipykernel, nbclient, and pyyaml, which Quarto needs to run the Python code in the report. The complete list is in [pyproject.toml](pyproject.toml). Dependency requirements are declared in [pyproject.toml](pyproject.toml), and resolved versions are recorded in [uv.lock](uv.lock). The container installs them for you, so you do not need to install Python, uv, or Quarto yourself.
+The direct Python dependencies include Click, Pandera, pandas, scikit-learn, matplotlib, Jupyter, kagglehub, ipykernel, nbclient, and pyyaml. Exact direct requirements are declared in [pyproject.toml](pyproject.toml), and resolved versions are recorded in [uv.lock](uv.lock). The container installs these packages, so you do not need to install Python, uv, or Quarto yourself.
 
 ## How to run the analysis
 
@@ -57,13 +57,67 @@ If you have never used Git on this computer, also run `git config --global user.
 docker compose pull
 ```
 
-### 3. Render the report in the container
+### 3. Download the raw data
+
+Run the following commands in order from the repository root, using a terminal on your computer.
+
+Download `car_prices.csv` from Kaggle and save it to `data/raw/car_prices.csv`. This step requires an internet connection.
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render analysis/vehicle-price-prediction.qmd
+docker compose run --rm analysis-env uv run --locked python scripts/download_data.py --dataset syedanwarafridi/vehicle-sales-data --file-name car_prices.csv --write-to data/raw/car_prices.csv
 ```
 
-This executes the analysis and creates `analysis/vehicle-price-prediction.html`, replacing the version in this repository. The raw data file `data/raw/car_prices.csv` is included in this repository, so the report reuses it and does not need a Kaggle login. If you delete that file, the report downloads it again, which needs an internet connection. The report also overwrites the training and test files in `data/processed/`. Because of the `--rm` option, the container removes itself when the render finishes, so there is nothing to stop afterwards. When the render has finished, open `analysis/vehicle-price-prediction.html` in a browser to read the report.
+### 4. Prepare the training and test data
+
+The preparation script corrects known transmission-entry errors and validates the raw data with Pandera. It samples 5,000 records using seed 522, reserves 20% for testing, checks that no vehicle identification number appears in both splits, and checks correlations using only the training data.
+
+```bash
+docker compose run --rm analysis-env uv run --locked python scripts/clean_validate_split.py --raw-data data/raw/car_prices.csv --train-out data/processed/car_train.csv --test-out data/processed/car_test.csv --sample-size 5000 --test-size 0.2 --seed 522
+```
+
+This writes `data/processed/car_train.csv` and `data/processed/car_test.csv`, which supply the inputs for the remaining analysis steps.
+
+### 5. Generate the exploratory figures and table
+
+Use the training data to create a summary statistics table and three figures showing the selling-price distribution, selling price against odometer reading, and selling price by model year.
+
+```bash
+docker compose run --rm analysis-env uv run --locked python scripts/eda.py --train-data data/processed/car_train.csv --write-to results
+```
+
+The summary CSV and three PNG figures are saved in `results/`. Exploratory analysis uses the training data only.
+
+### 6. Fit and evaluate the model
+
+Compare linear regression with a median-price baseline using five-fold cross-validation on the training data, then evaluate the fitted regression pipeline on the held-out test data.
+
+```bash
+docker compose run --rm analysis-env uv run --locked python scripts/model_and_evaluate.py --train-data data/processed/car_train.csv --test-data data/processed/car_test.csv --results-dir results --cv-folds 5
+```
+
+The script saves four CSV tables, a predicted-versus-actual PNG figure, and the fitted pipeline as `results/linear-regression-model.pkl`. It reports how many test observations were evaluated and how many were excluded because their selling price was missing.
+
+### 7. Render the report
+
+After generating the analysis outputs, render the Quarto report inside the container.
+
+```bash
+docker compose run --rm analysis-env uv run --locked quarto render analysis/vehicle-price-prediction.qmd
+```
+
+This creates the self-contained report at `analysis/vehicle-price-prediction.html`. Open that file in a browser to read the report.
+
+### 8. Refresh the GitHub Pages copy
+
+After every render, copy the HTML report to the publication location.
+
+```bash
+docker compose run --rm analysis-env cp analysis/vehicle-price-prediction.html docs/index.html
+```
+
+This updates the local publication copy at `docs/index.html`. To update the live website, submit the changed report files through a reviewed pull request into `main`, following [CONTRIBUTING.md](CONTRIBUTING.md). GitHub Pages publishes the report from the `/docs` folder on `main`.
+
+Each `docker compose run --rm` command removes its temporary container when it finishes. Files written inside the shared project folder remain available on your computer.
 
 ## Contributing
 
@@ -73,7 +127,9 @@ If you want to change the analysis, add a package, or update the published repor
 
 | Location | Purpose |
 |---|---|
-| `analysis/vehicle-price-prediction.qmd` | Analysis code and narrative |
+| `analysis/vehicle-price-prediction.qmd` | Quarto report source |
+| `scripts/` | Command-line scripts for downloading data, preparing splits, exploratory analysis, and modelling |
+| `results/` | Generated CSV tables, PNG figures, and the fitted model |
 | `analysis/vehicle-price-prediction.html` | Rendered report |
 | `data/raw/` | Original downloaded data |
 | `data/processed/` | Saved training and test splits |
@@ -89,6 +145,7 @@ If you want to change the analysis, add a package, or update the published repor
 | `docker-compose.yml` | Settings to run the published image |
 | `.github/workflows/publish-dockerhub.yml` | GitHub Actions workflow that builds and publishes the image |
 | `docs/index.html` | Copy of the rendered report, published with GitHub Pages |
+
 
 ## Licenses
 
