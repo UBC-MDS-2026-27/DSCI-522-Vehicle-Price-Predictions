@@ -96,6 +96,21 @@ def main(train_data, write_to):
     fig.savefig(out_dir / "selling-price-by-year-figure3.png", dpi=300)
     plt.close(fig)
 
+        # Table of values quoted in the report text, so the report doesn't read raw data
+    median_by_year = train_df.groupby("year")["sellingprice"].median()
+    latest_year = int(median_by_year.index.max())
+
+    eda_text_values = pd.DataFrame([{
+        "first_year": int(median_by_year.index.min()),
+        "latest_year": latest_year,
+        "early_median_max": median_by_year.loc[:2000].max(),
+        "latest_median": median_by_year.loc[latest_year],
+        "n_pre2000": int((train_df["year"] < 2000).sum()),
+        "n_latest_year": int((train_df["year"] == latest_year).sum()),
+        "n_low_odo": int((train_df["odometer"] < 100).sum()),
+    }])
+    eda_text_values.to_csv(out_dir / "eda-text-values.csv", index=False)
+
     click.echo(f"Saved EDA figures and tables to {out_dir}")
 
 
