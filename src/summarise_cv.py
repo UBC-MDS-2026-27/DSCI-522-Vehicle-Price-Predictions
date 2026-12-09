@@ -42,8 +42,12 @@ def summarise_cv(cv_results):
         raise ValueError(f"Missing required score keys: {sorted(missing_keys)}")
 
     try:
-        mae_scores = pd.Series(cv_results["test_mae"], dtype="float64")
-        r2_scores = pd.Series(cv_results["test_r2"], dtype="float64")
+        mae_scores = pd.to_numeric(
+            pd.Series(cv_results["test_mae"]), errors="raise"
+        ).astype("float64")
+        r2_scores = pd.to_numeric(
+            pd.Series(cv_results["test_r2"]), errors="raise"
+        ).astype("float64")
     except (TypeError, ValueError) as error:
         raise ValueError("Scores must be one-dimensional numeric sequences.") from error
 

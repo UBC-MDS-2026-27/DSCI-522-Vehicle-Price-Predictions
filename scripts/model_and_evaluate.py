@@ -8,17 +8,22 @@ AI assistance: ChatGPT helped draft this refactor of the existing analysis.
 """
 
 import pickle
+import sys
 from pathlib import Path
 
 import click
-import matplotlib.pyplot as plt
 import pandas as pd
 from sklearn.dummy import DummyRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import cross_validate
 from sklearn.pipeline import make_pipeline
+
+# Make src importable when this file is run as a command-line script.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.evaluate_predictions import evaluate_predictions  # noqa: E402
+from src.plot_predicted_vs_actual import plot_predicted_vs_actual  # noqa: E402
+from src.summarise_cv import summarise_cv  # noqa: E402
 
 
 @click.command()
@@ -101,20 +106,7 @@ def main(train_data, test_data, results_dir, cv_folds):
         error_score="raise",
     )
 
-    cv_summary = pd.DataFrame(
-        {
-            "Fold": range(1, cv_folds + 1),
-            "MAE (USD)": -cv_results["test_mae"],
-            "R_squared": cv_results["test_r2"],
-        }
-    )
-
-    cv_summary_stats = (
-        cv_summary[["MAE (USD)", "R_squared"]]
-        .agg(["mean", "std"])
-        .rename_axis("Statistic")
-        .reset_index()
-    )
+    cv_summary, cv_summary_stats = summarise_cv(cv_results)
 
     # 3. Evaluate the median-price baseline using the same folds.
     baseline_model = DummyRegressor(strategy="median")
@@ -157,13 +149,7 @@ def main(train_data, test_data, results_dir, cv_folds):
     linear_model.fit(X_train, y_train)
     test_predictions = linear_model.predict(X_test)
 
-    test_results = pd.DataFrame(
-        {
-            "Model": ["Linear regression"],
-            "MAE (USD)": [mean_absolute_error(y_test, test_predictions)],
-            "R_squared": [r2_score(y_test, test_predictions)],
-        }
-    )
+    test_results = evaluate_predictions(y_test, test_predictions)
 
     # 5. Save the four tables using the report's table numbers.
     results_dir.mkdir(parents=True, exist_ok=True)
@@ -186,30 +172,11 @@ def main(train_data, test_data, results_dir, cv_folds):
     )
 
     # 6. Save the predicted-versus-actual figure.
-    fig, ax = plt.subplots(figsize=(7, 5))
-    ax.scatter(y_test, test_predictions, alpha=0.4, s=20)
-
-    lower = min(y_test.min(), test_predictions.min())
-    upper = max(y_test.max(), test_predictions.max())
-
-    ax.plot(
-        [lower, upper],
-        [lower, upper],
-        color="red",
-        linestyle="--",
-        label="Perfect predictions",
-    )
-    ax.set_xlabel("Actual selling price (USD)")
-    ax.set_ylabel("Predicted selling price (USD)")
-    ax.set_title("Predicted versus actual vehicle selling prices")
-    ax.legend()
-
-    fig.tight_layout()
-    fig.savefig(
+    plot_predicted_vs_actual(
+        y_test,
+        test_predictions,
         results_dir / "predicted-vs-actual-figure4.png",
-        dpi=300,
     )
-    plt.close(fig)
 
     # Save the full pipeline, including the medians learned from training data.
     with (results_dir / "linear-regression-model.pkl").open("wb") as model_file:

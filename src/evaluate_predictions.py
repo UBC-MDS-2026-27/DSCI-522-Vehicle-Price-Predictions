@@ -33,8 +33,8 @@ def evaluate_predictions(y_true, y_pred, model_name="Linear regression"):
         raise ValueError("model_name must be a non-empty string.")
 
     try:
-        actual = pd.Series(y_true, dtype="float64")
-        predicted = pd.Series(y_pred, dtype="float64")
+        actual = pd.to_numeric(pd.Series(y_true), errors="raise").astype("float64")
+        predicted = pd.to_numeric(pd.Series(y_pred), errors="raise").astype("float64")
     except (TypeError, ValueError) as error:
         raise ValueError("Prices must be one-dimensional numeric sequences.") from error
 
