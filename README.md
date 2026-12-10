@@ -26,10 +26,10 @@ The predictors are vehicle year and odometer reading, and the target is selling 
 
 We run the analysis in a Docker container, so everyone uses the same software and package versions. [Git](https://git-scm.com/downloads) and [Docker](https://www.docker.com/) are the only programs you need to install to run the analysis. The image is built from the [Dockerfile](Dockerfile) in this repository. It installs Python 3.12, Quarto 1.11.9, and uv 0.13.7, and then the Python packages declared in [pyproject.toml](pyproject.toml), with the exact versions locked in [uv.lock](uv.lock). The image is published on Docker Hub at [ceilidhmtorrance/dsci-522-vehicle-price-predictions](https://hub.docker.com/r/ceilidhmtorrance/dsci-522-vehicle-price-predictions).
 
-The direct Python dependencies include Click, Pandera, pandas, scikit-learn, matplotlib, Jupyter, kagglehub, ipykernel, nbclient, and pyyaml. Exact direct requirements are declared in [pyproject.toml](pyproject.toml), and resolved versions are recorded in [uv.lock](uv.lock). The container installs these packages, so you do not need to install Python, uv, or Quarto yourself.
-The first run requires an internet connection to download the Kaggle data.
+The direct Python dependencies include Click, Pandera, pandas, scikit-learn, matplotlib, Jupyter, kagglehub, ipykernel, nbclient, pyyaml, and pytest. Exact direct requirements are declared in [pyproject.toml](pyproject.toml), and resolved versions are recorded in [uv.lock](uv.lock). The container installs these packages, so you do not need to install Python, uv, or Quarto yourself.
 
 ## How to run the analysis
+
 The first run requires an internet connection to download the Kaggle data.
 
 ### Set up Docker and clone the repository
@@ -96,8 +96,6 @@ docker compose run --rm analysis-env uv run --locked python -m pytest
 ```
 
 The modelling helper tests check evaluation metrics, cross-validation summaries, and predicted-versus-actual plots. They cover normal inputs, edge cases, and invalid inputs using small synthetic datasets and temporary directories.
-
-
 
 ## Contributing
 
