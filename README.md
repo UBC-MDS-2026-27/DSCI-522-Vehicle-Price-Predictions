@@ -119,6 +119,16 @@ This updates the local publication copy at `docs/index.html`. To update the live
 
 Each `docker compose run --rm` command removes its temporary container when it finishes. Files written inside the shared project folder remain available on your computer.
 
+## Running the tests
+
+From the repository root, run the pytest suite inside the project container:
+
+```bash
+docker compose run --rm analysis-env uv run --locked python -m pytest
+```
+
+The modelling helper tests check evaluation metrics, cross-validation summaries, and predicted-versus-actual plots. They cover normal inputs, edge cases, and invalid inputs using small synthetic datasets and temporary directories.
+
 ## Contributing
 
 If you want to change the analysis, add a package, or update the published report, please see [CONTRIBUTING.md](CONTRIBUTING.md).
