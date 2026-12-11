@@ -64,7 +64,7 @@ docker compose pull
 Run the complete workflow inside the Docker container:
 
 ```bash
-docker compose run --rm analysis-env uv run --locked make all
+docker compose run --rm analysis-env make all
 ```
 
 The Makefile coordinates data download, validation, training/test splitting, exploratory analysis, model fitting, evaluation, and report rendering. It also copies the rendered report to `docs/index.html`.
@@ -80,7 +80,7 @@ Make uses file dependencies and modification times to determine which outputs ne
 To remove generated data, analysis results, and the locally rendered report, run:
 
 ```bash
-docker compose run --rm analysis-env uv run --locked make clean
+docker compose run --rm analysis-env make clean
 ```
 
 The clean target preserves `docs/`, including the publication copy. To regenerate the analysis outputs, run `make all` again using the Docker command above.
@@ -92,8 +92,9 @@ Each `docker compose run --rm` command removes its temporary container when it f
 From the repository root, run the pytest suite inside the project container:
 
 ```bash
-docker compose run --rm analysis-env uv run --locked python -m pytest
+docker compose run --rm analysis-env make test
 ```
+This target runs `uv run --locked python -m pytest` inside the container.
 
 The modelling helper tests check evaluation metrics, cross-validation summaries, and predicted-versus-actual plots. They cover normal inputs, edge cases, and invalid inputs using small synthetic datasets and temporary directories.
 
