@@ -11,3 +11,5 @@
 
 
 ## Fixes from peer feedback
+
+- **Modular modelling and tested helper functions — Jerry John Doviavu.** In response to [peer feedback](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/9#issuecomment-7497212739), tracked in [#66](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/issues/66), extracted `evaluate_predictions()`, `summarise_cv()`, and `plot_predicted_vs_actual()` into documented functions in `src/`, integrated them into the modelling script, and added 40 pytest cases covering normal, edge, and invalid inputs. Implemented and reviewed in [PR #74](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/74).
