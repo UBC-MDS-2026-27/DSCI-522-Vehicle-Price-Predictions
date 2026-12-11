@@ -2,3 +2,10 @@
 .DS_Store
 __pycache__/
 data/raw/.complete/
+data/raw/
+data/processed/
+results/
+analysis/*.html
+analysis/*_files/
+.pytest_cache/
+.quarto/
