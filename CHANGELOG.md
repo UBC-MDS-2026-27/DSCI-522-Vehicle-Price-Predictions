@@ -13,3 +13,6 @@
 
 
 ## Fixes from peer feedback
+
+- **Peer review (reviewer: @abdullahNaeem202):** The modelling script keeps its logic in one function; smaller functions would make it easier to test.
+  Extracted three documented modelling helpers into `src/`, integrated them into the CLI, and added 40 pytest cases covering normal, edge, and invalid inputs. ([#74](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/74))
