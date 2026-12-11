@@ -12,7 +12,7 @@ Vehicle year and odometer readings provide useful predictive information, but su
 
 [Read the published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/).
 
-The [Quarto source](analysis/vehicle-price-prediction.qmd) and [rendered HTML](analysis/vehicle-price-prediction.html) are included in this repository. To reproduce the report locally, follow the instructions below.
+The [Quarto source](analysis/vehicle-price-prediction.qmd) is included in this repository. Following the reproduction instructions below generates `analysis/vehicle-price-prediction.html` locally and updates the publication copy at `docs/index.html`.
 
 ## Data
 
@@ -109,7 +109,7 @@ If you want to change the analysis, add a package, or update the published repor
 | `analysis/vehicle-price-prediction.qmd` | Quarto report source |
 | `scripts/` | Command-line scripts for downloading data, preparing splits, exploratory analysis, and modelling |
 | `results/` | Generated CSV tables, PNG figures, and the fitted model |
-| `analysis/vehicle-price-prediction.html` | Rendered report |
+| `analysis/vehicle-price-prediction.html` | Locally generated HTML report |
 | `data/raw/` | Original downloaded data |
 | `data/processed/` | Saved training and test splits |
 | `pyproject.toml` | Python requirements and direct dependencies |
