@@ -1,152 +1,199 @@
 ---
 title: "Predicting Vehicle Selling Prices"
-format:
+format: 
   html:
+    toc: true
+    toc-depth: 3
     embed-resources: true
 jupyter: python3
+bibliography: references.bib
 execute:
   echo: false
 ---
 Jerry John Doviavu, Vaibhav Sharma, Ceilidh Torrance
 
-## Summary
-
-We investigated whether manufacturing year and odometer reading could be used to build a regression model to predict the selling price of used vehicles sold at auction. Using a sample of 5,000 vehicle sales records, we developed a linear regression model and evaluated its predictive performance using mean absolute error (MAE) and the coefficient of determination (R²). The model achieved a test MAE of 5,319.82 USD and a test R² of approximately 0.4, while reducing cross-validation MAE by 26.3% compared to a median price baseline. These findings suggest that manufacturing year and odometer readings provide useful information about auction prices, although they do not explain all of the variation in vehicle selling prices. Future work could investigate additional predictors to improve accuracy. 
-
-## Introduction
-
-Used car pricing is much more variable than that of a standard product as feature variation and vehicle depreciation over time both play a role in pricing (Caglayan Akay, E., Bolukbasi, Ö. F., & Bekar, E., 2018). This is why two car models that appear similar may have significantly different prices that depend on factors such as manufacturing year, mileage, make, and model. Dealerships need to be able to price cars competitively to compete in the current market, without sacrificing profits. To bid on and resell a car competitively, a dealership needs an understanding of what features are driving auction prices, what options are competitive, and what buyers are willing to pay. 
-
-Here we ask how accurately machine learning can predict the auction price of a used car using manufacturing year and mileage.  By answering this question, we can support dealerships in making informed decisions related to bidding on cars in wholesale auctions which are a large, important source of dealer inventory (Larsen, 2021). It can be reasoned that dealerships that consistently overbid on cars are at risk of losing profits that could keep them afloat, while dealerships that consistently underbid can fail to acquire inventory and risk losing business. Informed bidding that reflects trends and remains competitive in the current market can potentially increase turnover and profitability, and information availability has been shown to shape bidding behavior and outcomes in wholesale auto auctions (Tadelis & Zettelmeyer, 2015).
-
-To answer this question we use the dataset *Vehicle Sales Data* (Anwar, n.d.), a dataset of wholesale used vehicles sales sold at auction, including a Manheim Market Report (MMR) benchmark value. A 5,000 row sample from this dataset will be used for training and testing in order to reduce computational overhead during the analysis. Each example in the training and testing set represents one recorded vehicle sale with its associated features such as manufacturing year and odometer reading, as well as the selling price. The target we want to predict is the selling price of the car measured in US dollars (USD). 
-
-## Methods
-
-### Data
-The dataset used for this project is the *Vehicle Sales Data* created by Syed Anwar (Anwar, n.d.) and sourced from Kaggle. Each row in the dataset represents a used car that was sold and describes the car by fifteen features: manufacturing year, make, model, trim, body, transmission, vehicle identification number (VIN), state, condition, odometer reading, exterior color, interior color, seller, Manheim Market Report, and sales date. An additional target column representing the selling price of the car is also included. 
-
-### Modeling Decisions
-A linear regression model was built to evaluate whether a model could be used to predict the selling price of a used car. Linear regression provides a straightforward, interpretable starting model which can be used to predict selling price as well as understand which features are adding to or detracting from the price. We chose linear regression for its interpretability, while acknowledging that vehicle characteristics may not relate linearly to selling price.
-
-In order to reduce computational overhead while analyzing the data and building a model, some additional reduction was done on the data. First, a sample of 5,000 rows was made. This was a practical choice to keep the initial milestone analysis manageable and quick to rerun during development and review. A sampling seed of 522 was set for repeatability, then an 80-20 testing and training split was made to produce 4,000 training examples and 1,000 testing examples. 
-
-Initial modeling was also simplified by selecting just two of the features to represent the examples: manufacturing year and odometer. These two numeric features were selected as they capture the age and wear of the car and can both plausibly relate to resale price. Both features are being treated as numeric as the magnitude of their values are related to selling price as older cars or cars with higher mileage tend to have lower selling prices. We did not establish that these are the best predictors or that additional predictors could not have made a more accurate or robust model. Make, model, condition, and other features may provide additional information useful for predicting selling price and could be explored further in a future study. 
-
-### Exploratory Data Analysis
-As seen below, exploratory data analysis was performed to evaluate the available features, explore relationships, and find pre-processing requirements. As the original dataset does include some duplicate VINs, a check was done to ensure that there are no vehicles that appear in both the training and testing set. Upon inspection, it was noted that there were some null values in the features targeted for modeling, specifically, two null odometer readings in the training set. These null values were filled using median imputation as part of preprocessing. As seen in @fig-price-vs-odometer below, the odometer readings have large outliers so median imputation handles this when filling the values without adding additional complications. 
-
-#### Summarise the training values
 ```{python}
-#| label: tbl-summary-stats
-#| tbl-cap: "Summary statistics of the numeric features in the training dataset (n = 4,000 vehicles). The odometer feature has two missing values."
-
 import pandas as pd
 
 summary_stats = pd.read_csv("../results/summary-statistics-table1.csv")
+cv_summary = pd.read_csv("../results/regression-cross-val-folds-table2.csv")
+cv_summary_stats = pd.read_csv("../results/regression-cross-val-summary-table3.csv")
+model_comparisson  = pd.read_csv("../results/model-comparison-table4.csv")
+regression_performance = pd.read_csv("../results/regression-test-performance-table5.csv")
+
+#format numbers for display in text
+def fmt(x, decimals=0):
+    """Format a number with thousands separators and a fixed number of decimals."""
+    return f"{x:,.{decimals}f}"
+
+# sampling information 
+seed = 522
+n_total = 5000
+n_train = 4000
+n_test = 1000
+
+
+# ---- Table 1: summary statistics ----
+stats = summary_stats.set_index("statistic")
+n_odo = int(stats.loc["count", "odometer"])
+n_odo_text = fmt(n_odo)                                   # 3,998
+n_odo_missing_text = fmt(n_train - n_odo)                 # 2
+median_price_text = fmt(stats.loc["50%", "sellingprice"]) # 12,200
+q3_price_text = fmt(stats.loc["75%", "sellingprice"])     # 18,400
+max_price_text = fmt(stats.loc["max", "sellingprice"])    # 121,000
+
+# ---- Figure 3 and EDA text: saved by the EDA script ----
+eda = pd.read_csv("../results/eda-text-values.csv").iloc[0]
+first_year = int(eda["first_year"])                       # 1991
+latest_year = int(eda["latest_year"])                     # 2015
+early_median_max_text = fmt(eda["early_median_max"])      # highest median, 1991-2000
+latest_median_text = fmt(eda["latest_median"])            # ~21,500
+n_pre2000_text = fmt(eda["n_pre2000"])                    # 77
+n_latest_year_text = fmt(eda["n_latest_year"])            # 63
+n_low_odo_text = fmt(eda["n_low_odo"])                    # 15
+
+# ---- Table 2: cross-validation folds (unrounded, so R² keeps 3 decimals) ----
+cv_mae_text = fmt(cv_summary["MAE (USD)"].mean())         # 5,230
+cv_r2_text = fmt(cv_summary["R_squared"].mean(), 3)       # 0.415
+
+# ---- Table 4: baseline comparison ----
+comp = model_comparisson.set_index("Model")
+baseline_mae = comp.loc["Median baseline", "Mean CV MAE (USD)"]
+lr_cv_mae = comp.loc["Linear regression", "Mean CV MAE (USD)"]
+baseline_mae_text = fmt(baseline_mae, 2)                  # 7,092.95
+lr_cv_mae_text = fmt(lr_cv_mae, 2)                        # 5,229.50
+improvement_text = fmt((baseline_mae - lr_cv_mae) / baseline_mae * 100, 1)  # 26.3
+
+# ---- Table 5: test performance ----
+test_mae = regression_performance["MAE (USD)"].iloc[0]
+test_r2 = regression_performance["R_squared"].iloc[0]
+test_mae_text = fmt(test_mae, 2)                          # 5,319.82
+test_r2_text = fmt(test_r2, 2)                            # 0.40
+test_r2_pct_text = fmt(test_r2 * 100)                     # 40
+unexplained_pct_text = fmt(100 - test_r2 * 100)           # 60
+```
+
+# Summary
+
+We investigated whether manufacturing year and odometer reading could be used to build a regression model to predict the selling price of used vehicles sold at auction. Using a sample of `{python} fmt(n_total)` vehicle sales records, we developed a linear regression model and evaluated its predictive performance using mean absolute error (MAE) and the coefficient of determination (R²). The model achieved a test MAE of `{python} test_mae_text` USD and a test R² of approximately `{python} test_r2_text`, while reducing cross-validation MAE by `{python} improvement_text`% compared to a median price baseline. These findings suggest that manufacturing year and odometer readings provide useful information about auction prices, although they do not explain all of the variation in vehicle selling prices. Future work could investigate additional predictors to improve accuracy. 
+
+# Introduction
+
+Used car pricing is much more variable than that of a standard product as feature variation and vehicle depreciation over time both play a role in pricing [@caglayanakay2018robust]. This is why two car models that appear similar may have significantly different prices that depend on factors such as manufacturing year, mileage, make, and model. Dealerships need to be able to price cars competitively to compete in the current market, without sacrificing profits. To bid on and resell a car competitively, a dealership needs an understanding of what features are driving auction prices, what options are competitive, and what buyers are willing to pay. 
+
+Here we ask how accurately machine learning can predict the auction price of a used car using manufacturing year and mileage.  By answering this question, we can support dealerships in making informed decisions related to bidding on cars in wholesale auctions which are a large, important source of dealer inventory [@larsen2021efficiency]. It can be reasoned that dealerships that consistently overbid on cars are at risk of losing profits that could keep them afloat, while dealerships that consistently underbid can fail to acquire inventory and risk losing business. Informed bidding that reflects trends and remains competitive in the current market can potentially increase turnover and profitability, and information availability has been shown to shape bidding behavior and outcomes in wholesale auto auctions [@tadelis2015information].
+
+To answer this question we use the dataset *Vehicle Sales Data* [@anwar_vehicle_sales], a dataset of wholesale used vehicles sales sold at auction, including a Manheim Market Report (MMR) benchmark value. A `{python} fmt(n_total)` row sample from this dataset will be used for training and testing in order to reduce computational overhead during the analysis. Each example in the training and testing set represents one recorded vehicle sale with its associated features such as manufacturing year and odometer reading, as well as the selling price. The target we want to predict is the selling price of the car measured in US dollars (USD). 
+
+# Methods
+
+## Data
+The dataset used for this project is the *Vehicle Sales Data* created by Syed Anwar [@anwar_vehicle_sales] and sourced from Kaggle. Each row in the dataset represents a used car that was sold and describes the car by fifteen features: manufacturing year, make, model, trim, body, transmission, vehicle identification number (VIN), state, condition, odometer reading, exterior color, interior color, seller, Manheim Market Report, and sales date. An additional target column representing the selling price of the car is also included. 
+
+## Modeling Decisions
+A linear regression model was built to evaluate whether a model could be used to predict the selling price of a used car. Linear regression provides a straightforward, interpretable starting model which can be used to predict selling price as well as understand which features are adding to or detracting from the price. We chose linear regression for its interpretability, while acknowledging that vehicle characteristics may not relate linearly to selling price.
+
+In order to reduce computational overhead while analyzing the data and building a model, some additional reduction was done on the data. First, a sample of `{python} fmt(n_total)` rows was made. This was a practical choice to keep the initial milestone analysis manageable and quick to rerun during development and review. A sampling seed of 522 was set for repeatability, then an 80-20 testing and training split was made to produce `{python} fmt(n_train)` training examples and `{python} fmt(n_test)` testing examples. 
+
+Initial modeling was also simplified by selecting just two of the features to represent the examples: manufacturing year and odometer. These two numeric features were selected as they capture the age and wear of the car and can both plausibly relate to resale price. Both features are being treated as numeric as the magnitude of their values are related to selling price as older cars or cars with higher mileage tend to have lower selling prices. We did not establish that these are the best predictors or that additional predictors could not have made a more accurate or robust model. Make, model, condition, and other features may provide additional information useful for predicting selling price and could be explored further in a future study. 
+
+## Exploratory Data Analysis
+As seen below, exploratory data analysis was performed to evaluate the available features, explore relationships, and find pre-processing requirements. As the original dataset does include some duplicate VINs, a check was done to ensure that there are no vehicles that appear in both the training and testing set. Upon inspection, it was noted that there were some null values in the features targeted for modeling, specifically, `{python} n_odo_missing_text` null odometer readings in the training set. These null values were filled using median imputation as part of preprocessing. As seen in @fig-price-vs-odometer below, the odometer readings have large outliers so median imputation handles this when filling the values without adding additional complications. 
+
+### Summarise the training values
+```{python}
+#| label: tbl-summary-stats
+#| tbl-cap: "Summary statistics of the numeric features in the training dataset"
+
 summary_stats
 ```
 
-#### Explore the training data
+Summary statistics of the numeric features in the training dataset (n = `{python} fmt(n_train)` vehicles). The odometer feature has `{python} n_odo_missing_text` missing values.
+
+### Explore the training data
 The figures below use the training data only. The test set was not used for any exploration.
 
-![Distribution of selling prices in the training data (n = 4,000).](../results/selling-price-distribution-figure1.png){#fig-selling-dist}
+![Distribution of selling prices in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-distribution-figure1.png){#fig-selling-dist width=80%}
 
-The distribution is right-skewed, with a median of 12,200 USD and 75% of cars selling for 18,400 USD or less. A few cars sold for much more, up to 121,000 USD.
+The distribution is right-skewed, with a median of `{python} median_price_text` USD and 75% of cars selling for `{python} q3_price_text` USD or less. A few cars sold for much more, up to `{python} max_price_text` USD.
 
-![Selling price against odometer reading for 3,998 training cars.](../results/selling-price-vs-odometer-figure2.png){#fig-price-vs-odometer}
+![Selling price against odometer reading for `{python} n_odo_text` training cars.](../results/selling-price-vs-odometer-figure2.png){#fig-price-vs-odometer width=80%}
 
-Each point is one car, and the two cars with a missing odometer reading are not shown. Points are semi-transparent so that dense areas are visible. Price drops quickly over the first 100,000 miles and then levels off, so the relationship is curved rather than linear.
+Each point is one car, and the `{python} n_odo_missing_text` cars with a missing odometer reading are not shown. Points are semi-transparent so that dense areas are visible. Price drops quickly over the first 100,000 miles and then levels off, so the relationship is curved rather than linear.
 
-![Selling price by manufacturing year in the training data (n = 4,000).](../results/selling-price-by-year-figure3.png){#fig-price-by-year}
+![Selling price by manufacturing year in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-by-year-figure3.png){#fig-price-by-year width=75%}
 
-Each box covers the middle 50% of prices for that year, the orange line is the median, and the dots are outliers. Median price generally rises with model year, from under 1,500 USD for every year from 1991 to 2000 to about 21,500 USD for 2015, and prices vary much more for newer cars. Years before 2000 have very few cars (77 in total), and 2015 has only 63, so those boxes rest on little data.
+Each box covers the middle 50% of prices for that year, the orange line is the median, and the dots are outliers. Median price generally rises with model year, from no more than `{python} early_median_max_text` USD for every year from `{python} first_year` to 2000 to about `{python} latest_median_text` USD for `{python} latest_year`, and prices vary much more for newer cars. Years before 2000 have very few cars (`{python} n_pre2000_text` in total), and `{python} latest_year` has only `{python} n_latest_year_text`, so those boxes rest on little data.
 
-Selling prices are right-skewed (@fig-selling-dist). Price falls quickly as the odometer reading rises and then levels off, so the relationship is curved (@fig-price-vs-odometer). Median price generally rises with model year and varies much more for newer cars (@fig-price-by-year). Fifteen training cars have an odometer reading below 100 miles, which looks unusual for used cars. The curved pattern suggests that a straight-line model will not fit these data perfectly.
+Selling prices are right-skewed (@fig-selling-dist). Price falls quickly as the odometer reading rises and then levels off, so the relationship is curved (@fig-price-vs-odometer). Median price generally rises with model year and varies much more for newer cars (@fig-price-by-year). `{python} n_low_odo_text` training cars have an odometer reading below 100 miles, which looks unusual for used cars. The curved pattern suggests that a straight-line model will not fit these data perfectly.
 
 
 
-#### Evaluate the model using cross-validation
+### Evaluate the model using cross-validation
 ```{python}
 #| label: tbl-regression-cv-folds
 #| tbl-cap: "Cross-validation performance of the regression model across five folds. MAE is reported in USD."
 
-cv_summary = pd.read_csv("../results/regression-cross-val-folds-table2.csv")
-
 cv_summary
 ```
 
-#### Summarise cross-validation performance
+### Summarise cross-validation performance
 ```{python}
 #| label: tbl-regression-cv-summary
 #| tbl-cap: "Summary of cross-validation performance (mean and standard deviation across five folds)."
 
-cv_summary_stats = pd.read_csv("../results/regression-cross-val-summary-table3.csv")
 cv_summary_stats
 ```
 
-### Analysis
+## Analysis
 Five-fold cross-validation was used to validate the model during model development and was evaluated on MAE and R² prior to a final model being built. No changes were made to the model after the initial cross-validation, but if needed it would have allowed us to evaluate and tune the hyperparameters. 
 
-Using vehicle year and odometer readings, the linear regression model achieved a mean cross-validation MAE of approximately 5,230 USD and a mean R² of 0.415. These results indicate that the model captures some variation in selling prices, but substantial prediction error remains. Performance was relatively consistent across the five folds.
+Using vehicle year and odometer readings, the linear regression model achieved a mean cross-validation MAE of approximately `{python} cv_mae_text` USD and a mean R² of `{python} cv_r2_text`. These results indicate that the model captures some variation in selling prices, but substantial prediction error remains. Performance was relatively consistent across the five folds.
 
 The final model was evaluated on the held-out test set using MAE and R² evaluation metrics for direct comparison with the results of the cross-validation testing. MAE expresses average absolute prediction error in the same units as selling price which makes it easy to interpret for our purposes. R² tells us what percentage of the variation in used vehicle selling price the chosen features account for. To validate the output and understand model performance, we also compared against a median-price baseline using the same five cross validation folds. The median-price baseline was chosen as a simple benchmark to determine whether using manufacturing year and odometer reading improves predicted price. 
 
-#### Compare with a baseline model
+### Compare with a baseline model
 ```{python}
 #| label: tbl-model-comparisson
 #| tbl-cap: "Comparison of mean cross-validation performance between the median baseline and the linear regression model. MAE is reported in USD."
-model_comparisson  = pd.read_csv("../results/model-comparison-table4.csv")
+
 model_comparisson
 ```
 
-The linear regression model outperformed the median baseline, reducing mean cross-validation MAE from 7,092.95 to 5,229.50, an improvement of approximately 26.3%. This suggests that vehicle year and odometer readings provide useful information for predicting selling prices, although substantial prediction error remains.
+The linear regression model outperformed the median baseline, reducing mean cross-validation MAE from `{python} baseline_mae_text` to `{python} lr_cv_mae_text`, an improvement of approximately `{python} improvement_text`%. This suggests that vehicle year and odometer readings provide useful information for predicting selling prices, although substantial prediction error remains.
 
-#### Evaluate on the held-out test set
+### Evaluate on the held-out test set
 ```{python}
 #| label: tbl-regression-performance
-#| tbl-cap: "Test set performance of the linear regression model (n = 999). One test observation with a missing selling price was excluded."
-regression_performance = pd.read_csv("../results/regression-test-performance-table5.csv")
+#| tbl-cap: "Test set performance of the linear regression model."
+
 regression_performance
 ```
 
 Test observations with missing selling prices were excluded from evaluation because their prediction errors could not be calculated. Missing predictor values were replaced using medians learned from the training data.
 
-## Results
+# Results
 
-When the linear regression model was evaluated on the held-out test set it achieved an MAE of 5,319.82 and an R² of approximately 0.40. These results were close to the cross-validation estimates, suggesting consistent predictive performance on held-out observations. Although vehicle year and odometer readings provide useful predictive information, substantial error remains. Evaluation was restricted to vehicles with recorded selling prices. 
+When the linear regression model was evaluated on the held-out test set it achieved an MAE of `{python} test_mae_text` USD and an R² of approximately `{python} test_r2_text`. These results were close to the cross-validation estimates, suggesting consistent predictive performance on held-out observations. Although vehicle year and odometer readings provide useful predictive information, substantial error remains. Evaluation was restricted to vehicles with recorded selling prices. 
 
-#### Compare predicted and actual selling prices
+## Compare predicted and actual selling prices
 
-![Predicted versus actual vehicle selling prices in the test dataset.](../results/predicted-vs-actual-figure4.png){#fig-predicted-vs-actual}
+![Predicted versus actual vehicle selling prices in the test dataset.](../results/predicted-vs-actual-figure4.png){#fig-predicted-vs-actual width=70%}
 
 The red dashed line represents perfect predictions, where predicted prices equal actual prices. Points further from this line indicate larger prediction errors. The model tends to overestimate lower-priced vehicles and underestimate higher-priced vehicles, suggesting that predictions are concentrated within a narrower price range than the actual selling prices.
 
-### Prediction plot interpretation
+## Prediction plot interpretation
 The model tends to overestimate some lower-priced vehicles and underestimate higher-priced vehicles. Predictions occupy a narrower range than actual selling prices, with particularly large errors for expensive vehicles. Some predictions are negative, which is unrealistic for selling prices. These patterns suggest that a linear model using only year and odometer readings does not adequately capture the full variation in vehicle prices.
 
-### Limitations
-This analysis used a reproducible sample of 5,000 records and only two predictors: vehicle year and odometer readings. Other available characteristics, such as make, model, and condition, may provide additional predictive information. The linear model also assumes additive linear relationships and can produce unrealistic negative prices. Test evaluation excluded observations with missing selling prices, so the reported performance applies to vehicles with recorded prices.
+## Limitations
+This analysis used a reproducible sample of `{python} fmt(n_total)` records and only two predictors: vehicle year and odometer readings. Other available characteristics, such as make, model, and condition, may provide additional predictive information. The linear model also assumes additive linear relationships and can produce unrealistic negative prices. Test evaluation excluded observations with missing selling prices, so the reported performance applies to vehicles with recorded prices. The data also comes from past auction sales in a single dataset, so the model may not reflect current market conditions or the regions where a particular dealership buys. Due to these limitations, the model should not be the only basis for a dealership's bidding decisions.
 
-## Discussion
-Linear regression using vehicle manufacturing year and odometer readings achieved a test MAE of approximately 5,319.82 USD. This means that, on average, the models predicted selling prices are off by over 5,000 USD from the actual selling prices. Based on @fig-selling-dist our distribution of selling prices is right skewed, with more than half of the cars in the sample sold for under 20,000 USD. Considering this, an MAE of over 5,300 USD is quite large. However, the median baseline had a mean MAE of about 7092.95 USD in CV testing so this is still an improvement. 
+# Discussion
+Linear regression using vehicle manufacturing year and odometer readings achieved a test MAE of approximately `{python} test_mae_text` USD. This means that, on average, the models predicted selling prices are off by over 5,000 USD from the actual selling prices. Based on @fig-selling-dist our distribution of selling prices is right skewed, with more than half of the cars in the sample sold for under 20,000 USD. Considering this, an MAE of `{python} test_mae_text` USD is quite large. For a dealership, an error of this size on a car near the median price of `{python} median_price_text` USD could mean overpaying at auction and losing profit on resale, or underbidding and missing out on inventory. However, the median baseline had a mean MAE of about `{python} baseline_mae_text` USD in CV testing so this is still an improvement. 
 
-The test R² was approximately 0.40, meaning the model explains around 40% of the variation in selling prices in the test data. This is a good start but still does not account for about 60% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression (Lin, 2025; Wei, 2026). Using a non-linear model is also supported by our exploratory data analysis which found a curved relationship between odometer readings and selling prices, which might account for some of the prediction error when using a linear model. Further, we can see that the results of the cross-validation performance was similar to the test performance. This suggests that the predictive validation estimates were reasonably consistent. 
+The test R² was approximately `{python} test_r2_text`, meaning the model explains around `{python} test_r2_pct_text`% of the variation in selling prices in the test data. This is a good start but still does not account for about `{python} unexplained_pct_text`% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression [@lin2025predicting; @wei2026used]. Using a non-linear model is also supported by our exploratory data analysis which found a curved relationship between odometer readings and selling prices, which might account for some of the prediction error when using a linear model. Further, we can see that the results of the cross-validation performance was similar to the test performance. This suggests that the predictive validation estimates were reasonably consistent. 
 
-The model improved on the median baseline, reducing cross validation MAE by approximately 26.3%. However, that does not mean that our model is useful in practice. What these tests ultimately show us is that while our model is better than the baseline, there are still improvements that could be made that would allow for more accurate, robust predictions.  
+The model improved on the median baseline, reducing cross validation MAE by approximately `{python} improvement_text`%. However, that does not mean that our model is useful in practice. What these tests ultimately show us is that while our model is better than the baseline, there are still improvements that could be made that would allow for more accurate, robust predictions.  
 
-## Conclusion
-Vehicle manufacturing year and odometer readings provided useful information for predicting selling prices. Linear regression reduced cross-validation MAE by approximately 26.3% compared with a median baseline. On the held-out test set, the model achieved an MAE of 5,319.82 USD and an R² of approximately 0.40. However, substantial errors remained, particularly for higher-priced vehicles, limiting its usefulness for precise individual valuations.
-
-## References
-Anwar, S. (n.d.). Vehicle sales data [Data set]. Kaggle. https://www.kaggle.com/datasets/syedanwarafridi/vehicle-sales-data 
-
-Caglayan Akay, E., Bolukbasi, Ö. F., & Bekar, E. (2018). Robust and resistant estimations of hedonic prices for second hand cars: An application to the Istanbul car market. International Journal of Economics and Financial Issues, 8(1), 39–47. https://econjournals.com/index.php/ijefi/article/view/5734 
-
-Larsen, B. J. (2021). The efficiency of real-world bargaining: Evidence from wholesale used-auto auctions. The Review of Economic Studies, 88(2), 851-882. https://ideas.repec.org/a/oup/restud/v88y2021i2p851-882..html
-
-Lin, J. (2025). Predicting used car price based on machine learning. In *Proceedings of the 1st International Conference on E-commerce and Artificial Intelligence (ECAI 2024)* (pp. 553-560). SCITEPRESS. https://doi.org/10.5220/0013270500004568
-
-Tadelis, S., & Zettelmeyer, F. (2015). Information disclosure as a matching mechanism: Theory and evidence from a field experiment. American Economic Review, 105(2), 886-905. https://doi.org/10.1257/aer.20110753
-
-Wei, M. (2026). Used car price prediction based on machine learning algorithms. In L. C. Yoong (Ed.), *Proceedings of the 2026 2nd International Conference on Financial Innovation and Marketing Management (FIMM 2026)* (Advances in Economics, Business and Management Research, Vol. 408, pp. 1348-1355). Atlantis Press. https://doi.org/10.2991/978-94-6239-801-6_140
+# Conclusion
+Vehicle manufacturing year and odometer readings provided useful information for predicting selling prices. Linear regression reduced cross-validation MAE by approximately `{python} improvement_text`% compared with a median baseline. On the held-out test set, the model achieved an MAE of `{python} test_mae_text` USD and an R² of approximately `{python} test_r2_text`. However, substantial errors remained, particularly for higher-priced vehicles, limiting its usefulness for precise individual valuations.
