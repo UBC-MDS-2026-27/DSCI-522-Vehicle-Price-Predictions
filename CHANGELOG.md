@@ -27,3 +27,5 @@
     Fix: Added affiliations and names to header of analysis document. ([#84](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/84))
 - **Peer review (reviewer: @lymine1996):** "Document how to run the test suite in README.md."
     Fix: Updated Makefile with command for running test suite and documented in README.md. ([#77](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/77), [#75](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/75))
+- **Peer review (reviewer: @abdullahNaeem202):** "The folder holds train.csv and test.csv from an earlier commit, while the README and the pipeline now write car_train.csv and car_test.csv. [...] remove the older two files, or add data/processed/ to .gitignore, since the pipeline recreates them."
+    Fix: Removed the old tracked copies of the processed data and added the generated data and results folders to `.gitignore` so they are no longer tracked. ([#81](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/81))
