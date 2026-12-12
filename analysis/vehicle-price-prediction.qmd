@@ -1,5 +1,15 @@
 ---
 title: "Predicting Vehicle Selling Prices"
+author:
+  - name: Jerry John Doviavu
+    affiliations:
+      - Master of Data Science, University of British Columbia
+  - name: Vaibhav Sharma
+    affiliations:
+      - Master of Data Science, University of British Columbia
+  - name: Ceilidh Torrance
+    affiliations:
+      - Master of Data Science, University of British Columbia
 format: 
   html:
     toc: true
@@ -10,7 +20,6 @@ bibliography: references.bib
 execute:
   echo: false
 ---
-Jerry John Doviavu, Vaibhav Sharma, Ceilidh Torrance
 
 ```{python}
 import pandas as pd

@@ -6,6 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Jerry John Doviavu">
+<meta name="author" content="Vaibhav Sharma">
+<meta name="author" content="Ceilidh Torrance">
 
 <title>Predicting Vehicle Selling Prices</title>
 <style>
@@ -2249,10 +2252,39 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Jerry John Doviavu </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Master of Data Science, University of British Columbia
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Vaibhav Sharma </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Master of Data Science, University of British Columbia
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Ceilidh Torrance </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            Master of Data Science, University of British Columbia
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    
+      
   
     
   </div>
@@ -2262,7 +2294,6 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </header>
 
 
-<p>Jerry John Doviavu, Vaibhav Sharma, Ceilidh Torrance</p>
 <section id="summary" class="level1">
 <h1>Summary</h1>
 <p>We investigated whether manufacturing year and odometer reading could be used to build a regression model to predict the selling price of used vehicles sold at auction. Using a sample of 5,000 vehicle sales records, we developed a linear regression model and evaluated its predictive performance using mean absolute error (MAE) and the coefficient of determination (R²). The model achieved a test MAE of 5,319.82 USD and a test R² of approximately 0.40, while reducing cross-validation MAE by 26.3% compared to a median baseline. These findings suggest that manufacturing year and odometer readings provide useful information about auction prices, although they do not explain all of the variation in vehicle selling prices. Future work could investigate additional predictors to improve accuracy.</p>
@@ -2648,7 +2679,7 @@ Figure 4: Predicted versus actual vehicle selling prices in the test dataset.
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
 <p>Linear regression using vehicle manufacturing year and odometer readings achieved a test MAE of approximately 5,319.82 USD. This means that, on average, the model’s predicted selling prices are off by over 5,000 USD from the actual selling prices. Based on <a href="#fig-selling-dist" class="quarto-xref">Figure 1</a>, our distribution of selling prices is right-skewed, with more than half of the cars in the training data sold for under 20,000 USD. Considering this, an MAE of 5,319.82 USD is quite large. For a dealership, an error of this size on a car near the median price of 12,200 USD could mean overpaying at auction and losing profit on resale, or underbidding and missing out on inventory. However, the median baseline had a mean MAE of about 7,092.95 USD in cross-validation, so this is still an improvement.</p>
-<p>The test R² was approximately 0.40, meaning the model explains around 40% of the variation in selling prices in the test data. This is a good start but still does not account for about 60% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression <span class="citation" data-cites="lin2025predicting wei2026used">(<a href="#ref-lin2025predicting" role="doc-biblioref">Lin 2025</a>; <a href="#ref-wei2026used" role="doc-biblioref">Wei 2026</a>)</span>. Using a non-linear model is also supported by our exploratory data analysis, which found a curved relationship between odometer readings and selling prices, which might account for some of the prediction error when using a linear model. Further, we can see that the cross-validation performance was similar to the test performance. This suggests that the predictive validation estimates were reasonably consistent.</p>
+<p>The test R² was approximately 0.40, meaning the model explains around 40% of the variation in selling prices in the test data. This is a good start but still does not account for about 60% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression <span class="citation" data-cites="lin2025predicting wei2026used">(<a href="#ref-lin2025predicting" role="doc-biblioref">Lin 2024</a>; <a href="#ref-wei2026used" role="doc-biblioref">Wei 2026</a>)</span>. Using a non-linear model is also supported by our exploratory data analysis, which found a curved relationship between odometer readings and selling prices, which might account for some of the prediction error when using a linear model. Further, we can see that the cross-validation performance was similar to the test performance. This suggests that the predictive validation estimates were reasonably consistent.</p>
 <p>The model improved on the median baseline, reducing cross-validation MAE by approximately 26.3%. However, that does not mean that our model is useful in practice. For a dealership, the model could serve as a rough starting point, for example to flag cars whose prices are far from what their year and odometer reading would suggest, but its errors are too large to set a bid on its own. Since overbidding cuts into profits and underbidding costs inventory, more accurate predictions could directly support more competitive bidding at wholesale auctions. What these tests ultimately show us is that while our model is better than the baseline, there are still improvements that could be made that would allow for more accurate, robust predictions.</p>
 </section>
 <section id="conclusion" class="level1">
@@ -2665,10 +2696,10 @@ Anwar, S. n.d. <em>Vehicle Sales Data</em>. Kaggle. <a href="https://www.kaggle.
 Caglayan Akay, E., Ö. F. Bolukbasi, and E. Bekar. 2018. <span>“Robust and Resistant Estimations of Hedonic Prices for Second Hand Cars: An Application to the <span>Istanbul</span> Car Market.”</span> <em>International Journal of Economics and Financial Issues</em> 8 (1): 39–47. <a href="https://econjournals.com/index.php/ijefi/article/view/5734">https://econjournals.com/index.php/ijefi/article/view/5734</a>.
 </div>
 <div id="ref-larsen2021efficiency" class="csl-entry" role="listitem">
-Larsen, B. J. 2021. <span>“The Efficiency of Real-World Bargaining: Evidence from Wholesale Used-Auto Auctions.”</span> <em>The Review of Economic Studies</em> 88 (2): 851–82. <a href="https://ideas.repec.org/a/oup/restud/v88y2021i2p851-882..html">https://ideas.repec.org/a/oup/restud/v88y2021i2p851-882..html</a>.
+Larsen, B. J. 2021. <span>“The Efficiency of Real-World Bargaining: Evidence from Wholesale Used-Auto Auctions.”</span> <em>The Review of Economic Studies</em> 88 (2): 851–82. <a href="https://doi.org/10.1093/restud/rdaa007">https://doi.org/10.1093/restud/rdaa007</a>.
 </div>
 <div id="ref-lin2025predicting" class="csl-entry" role="listitem">
-Lin, J. 2025. <span>“Predicting Used Car Price Based on Machine Learning.”</span> <em>Proceedings of the 1st International Conference on e-Commerce and Artificial Intelligence (<span>ECAI</span> 2024)</em>, 553–60. <a href="https://doi.org/10.5220/0013270500004568">https://doi.org/10.5220/0013270500004568</a>.
+Lin, J. 2024. <span>“Predicting Used Car Price Based on Machine Learning.”</span> <em>Proceedings of the 1st International Conference on e-Commerce and Artificial Intelligence (<span>ECAI</span> 2024)</em> 1: 553–60. <a href="https://doi.org/10.5220/0013270500004568">https://doi.org/10.5220/0013270500004568</a>.
 </div>
 <div id="ref-tadelis2015information" class="csl-entry" role="listitem">
 Tadelis, S., and F. Zettelmeyer. 2015. <span>“Information Disclosure as a Matching Mechanism: Theory and Evidence from a Field Experiment.”</span> <em>American Economic Review</em> 105 (2): 886–905. <a href="https://doi.org/10.1257/aer.20110753">https://doi.org/10.1257/aer.20110753</a>.
