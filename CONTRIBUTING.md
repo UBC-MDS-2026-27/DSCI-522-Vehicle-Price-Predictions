@@ -14,7 +14,7 @@ Even a typo fix made in the GitHub web editor needs a branch and a reviewed pull
 When GitHub asks where to commit, choose **Create a new branch for this commit and start a pull request**,
 not "Commit directly to the main branch",
 and ask a teammate to review the pull request before it is merged (see the pull request process below).
-The published report only changes after someone re-renders the report and copies it to `docs/index.html`
+The published report only changes after someone runs `make all`, which re-renders the report and copies it to `docs/index.html`
 (see "Publishing the report").
 
 ### Prerequisites
@@ -40,7 +40,7 @@ and some run in the terminal inside Positron after you connect to the container.
 | Where | Commands |
 | --- | --- |
 | Terminal on your computer | `docker compose pull`, `docker compose up -d`, `docker compose ps`, `docker compose down`, `docker compose run --rm analysis-env ...`, `ssh-keygen`, and the `git config --global` checks |
-| Terminal in Positron (connected to the container) | `uv add ...`, `uv run quarto render analysis/vehicle-price-prediction.qmd`, and your `git` commands for branches, commits and pushes |
+| Terminal in Positron (connected to the container) | `uv add ...`, `make all`, `make test`, and your `git` commands for branches, commits and pushes |
 
 Docker Compose commands always run on your computer, because the container cannot start or replace itself.
 Inside the container you do not need the `docker compose run --rm analysis-env` prefix.
@@ -108,7 +108,7 @@ so a file you change there changes on your computer too.
 6. **Pick the Python interpreter** (check this every time).
    * Click the interpreter button at the top right of the window.
      The **Running Interpreter Sessions** menu only lists sessions that are already running
-     (such as `/usr/bin/python3`, the container's system Python: not this one).
+     (such as `/usr/bin/python3`, the container's system Python, which is not the one you want).
    * Click **New Console Session...** and pick
      **Python 3.x (uv: dsci-522-group-17-repository)**,
      with the path `/opt/venv/bin/python`. This is the environment built from `uv.lock`.
@@ -176,8 +176,12 @@ More detail: [Working in a container over ssh with Positron](https://ubc-dsci.gi
 To re-run the analysis and render the report without opening the container in Positron:
 
 ``` bash
-docker compose run --rm analysis-env uv run quarto render analysis/vehicle-price-prediction.qmd
+docker compose run --rm analysis-env make all
 ```
+
+`make all` only reruns the steps whose input data or scripts have changed.
+To delete everything the analysis made and start again, run `make clean`
+(it keeps `docs/`). To run the tests, run `make test`.
 
 ### Adding or updating a package
 
@@ -210,11 +214,14 @@ When that run finishes, everyone runs `git pull` on `main`, `docker compose pull
 ### Publishing the report
 
 The report on GitHub Pages is a copy of the rendered report in `docs/index.html`.
-Each time you re-render the report, copy it there again, then commit and push:
+`make all` renders the report and copies it there (its last step is `make publish`).
+The rendered `analysis/vehicle-price-prediction.html` is not committed:
+it is made by `make all` and listed in `.gitignore`.
+After running `make all`, commit and push only `docs/index.html`:
 
 ``` bash
-cp analysis/vehicle-price-prediction.html docs/index.html
-git add analysis/vehicle-price-prediction.html docs/index.html
+docker compose run --rm analysis-env make all
+git add docs/index.html
 git commit -m "Update the rendered report"
 git push
 ```
@@ -229,7 +236,16 @@ The website only updates after the following steps:
 4. Wait a few minutes for GitHub Pages to deploy. You can watch the **pages build and deployment** run in the Actions tab.
 5. Open https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/ and check that the new report shows in full, with its figures.
 
-The report is one self-contained HTML file (`embed-resources: true`), so it still shows its figures and styling after you copy it. After a few minutes, check that the new version shows in full at https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/.
+The report is one self-contained HTML file (`embed-resources: true`), so it still shows its figures and styling after you copy it.
+
+### Adding a function and running the tests
+
+Put reusable functions in `src/`, one function per file, and import them in the scripts.
+Give each function a docstring that says what it does, its arguments and what it returns.
+Write the tests in `tests/test_<function name>.py` with pytest:
+at least two tests for normal cases, one for an edge case and one for an error
+(wrong input that should stop the function).
+Run the tests in the container with `docker compose run --rm analysis-env make test`.
 
 ### Pull request process
 
@@ -238,13 +254,14 @@ The report is one self-contained HTML file (`embed-resources: true`), so it stil
 *  Give the branch a short name that describes the work,
    for example `fix-readme-typo` or `add-eda-figure`.
 *  Keep each branch small: one independent piece of work per branch.
-*  Before opening the PR, render the report in the container
-   (`docker compose run --rm analysis-env uv run quarto render analysis/vehicle-price-prediction.qmd`)
-   to check that the analysis still runs from start to finish.
+*  Before opening the PR, run `make clean`, then `make all`, and `make test` in the container
+   (for example `docker compose run --rm analysis-env make all`)
+   to check that the analysis still runs from start to finish and the tests pass.
 *  Open a PR into `main` and describe what changed and why.
    Link the related issue (e.g., "Closes #12").
 *  At least one other team member must review and approve the PR before it is merged.
-*  New code should follow the PEP8 [style guide](https://peps.python.org/pep-0008/).
+*  New code should follow the [black](https://black.readthedocs.io/en/stable/the_black_code_style/index.html) style.
+   To format the code, run `docker compose run --rm analysis-env uvx black scripts src tests`.
 
 ### Code of Conduct
 
@@ -252,7 +269,7 @@ Please note that this project is released with a [Contributor Code of
 Conduct](CODE_OF_CONDUCT.md). By participating in this project you agree to
 abide by its terms.
 
-### AI Policy
+### AI policy
 "AI" herein refers to generative AI tools like large language models (LLMs) that can generate, edit, and review software code, create and manipulate images, or generate human-like communication.
 
 #### Responsibility
