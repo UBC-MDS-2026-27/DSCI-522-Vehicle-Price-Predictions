@@ -20,13 +20,13 @@ The analysis uses [Vehicle Sales Data on Kaggle](https://www.kaggle.com/datasets
 
 The analysis scripts download the CSV into `data/raw/`, select 5,000 records using random seed 522, and split them into 4,000 training observations and 1,000 test observations before exploratory analysis or learned preprocessing. The prepared splits are saved as `data/processed/car_train.csv` and `data/processed/car_test.csv`. Exploratory figures, summary tables, model evaluation results, and the fitted model are saved in `results/`.
 
-The predictors are vehicle year and odometer reading, and the target is selling price. Missing predictor values are handled with median imputation inside the modelling pipeline. Imputation values are learned only from the relevant training data, including within each cross-validation fold.
+The predictors are vehicle year and odometer reading, and the target is selling price. Missing predictor values are handled with median imputation inside the modeling pipeline. Imputation values are learned only from the relevant training data, including within each cross-validation fold.
 
 ## Dependencies
 
-We run the analysis in a Docker container, so everyone uses the same software and package versions. [Git](https://git-scm.com/downloads) and [Docker](https://www.docker.com/) are the only programs you need to install to run the analysis. The image is built from the [Dockerfile](Dockerfile) in this repository. It installs Python 3.12, Quarto 1.11.9, and uv 0.13.7, and then the Python packages declared in [pyproject.toml](pyproject.toml), with the exact versions locked in [uv.lock](uv.lock). The image is published on Docker Hub at [ceilidhmtorrance/dsci-522-vehicle-price-predictions](https://hub.docker.com/r/ceilidhmtorrance/dsci-522-vehicle-price-predictions).
+We run the analysis in a Docker container, so everyone uses the same software and package versions. [Git](https://git-scm.com/downloads) and [Docker](https://www.docker.com/) are the only programs you need to install to run the analysis. The image is built from the [Dockerfile](Dockerfile) in this repository. It installs Python 3.12, Quarto 1.11.9, and uv 0.13.7, followed by the Python packages declared in [pyproject.toml](pyproject.toml), with the exact versions locked in [uv.lock](uv.lock). The image is published on Docker Hub at [ceilidhmtorrance/dsci-522-vehicle-price-predictions](https://hub.docker.com/r/ceilidhmtorrance/dsci-522-vehicle-price-predictions).
 
-The direct Python dependencies include Click, Pandera, pandas, scikit-learn, matplotlib, Jupyter, kagglehub, ipykernel, nbclient, pyyaml, and pytest. Exact direct requirements are declared in [pyproject.toml](pyproject.toml), and resolved versions are recorded in [uv.lock](uv.lock). The container installs these packages, so you do not need to install Python, uv, or Quarto yourself.
+The direct Python dependencies include Click, Pandera, pandas, scikit-learn, matplotlib, Jupyter, kagglehub, ipykernel, nbclient, pyyaml, and pytest. The container installs these packages, so you do not need to install Python, uv, or Quarto yourself.
 
 ## How to run the analysis
 
@@ -94,20 +94,27 @@ From the repository root, run the pytest suite inside the project container:
 ```bash
 docker compose run --rm analysis-env make test
 ```
-This target runs `uv run --locked python -m pytest` inside the container.
 
-The modelling helper tests check evaluation metrics, cross-validation summaries, and predicted-versus-actual plots. They cover normal inputs, edge cases, and invalid inputs using small synthetic datasets and temporary directories.
+This target runs `uv run --locked python -m pytest` inside the container. The modeling helper tests check evaluation metrics, cross-validation summaries, and predicted-versus-actual plots. They cover normal inputs, edge cases, and invalid inputs using small synthetic datasets and temporary directories.
+
+Data-validation checks run separately from the pytest suite. After the analysis workflow has downloaded the raw data, run:
+
+```bash
+docker compose run --rm analysis-env uv run --locked python tests/plant_bad_data.py --raw-data data/raw/car_prices.csv
+```
+
+This script checks that a good sample passes validation and that deliberately introduced problems trigger the expected errors or warnings.
 
 ## Contributing
 
 If you want to change the analysis, add a package, or update the published report, please see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Project organisation
+## Project organization
 
 | Location | Purpose |
 |---|---|
 | `analysis/vehicle-price-prediction.qmd` | Quarto report source |
-| `scripts/` | Command-line scripts for downloading data, preparing splits, exploratory analysis, and modelling |
+| `scripts/` | Command-line scripts for downloading data, preparing splits, exploratory analysis, and modeling |
 | `results/` | Generated CSV tables, PNG figures, and the fitted model |
 | `analysis/vehicle-price-prediction.html` | Locally generated HTML report |
 | `data/raw/` | Original downloaded data |
@@ -126,7 +133,7 @@ If you want to change the analysis, add a package, or update the published repor
 | `docs/index.html` | Copy of the rendered report, published with GitHub Pages |
 | `Makefile` | Coordinates the analysis, report rendering, publication copy, and cleanup |
 | `src/` | Documented reusable functions used by the analysis scripts |
-| `tests/` | Automated unit tests and data-validation checks |
+| `tests/` | Automated helper tests and a separate planted-data validation script |
 
 ## Licenses
 
