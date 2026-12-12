@@ -2222,21 +2222,20 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
   <li><a href="#modeling-decisions" id="toc-modeling-decisions" class="nav-link" data-scroll-target="#modeling-decisions">Modeling Decisions</a></li>
   <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis" class="nav-link" data-scroll-target="#exploratory-data-analysis">Exploratory Data Analysis</a>
   <ul class="collapse">
-  <li><a href="#summarize-the-training-values" id="toc-summarize-the-training-values" class="nav-link" data-scroll-target="#summarize-the-training-values">Summarize the training values</a></li>
-  <li><a href="#explore-the-training-data" id="toc-explore-the-training-data" class="nav-link" data-scroll-target="#explore-the-training-data">Explore the training data</a></li>
-  <li><a href="#evaluate-the-model-using-cross-validation" id="toc-evaluate-the-model-using-cross-validation" class="nav-link" data-scroll-target="#evaluate-the-model-using-cross-validation">Evaluate the model using cross-validation</a></li>
-  <li><a href="#summarize-cross-validation-performance" id="toc-summarize-cross-validation-performance" class="nav-link" data-scroll-target="#summarize-cross-validation-performance">Summarize cross-validation performance</a></li>
+  <li><a href="#summarize-training-values" id="toc-summarize-training-values" class="nav-link" data-scroll-target="#summarize-training-values">Summarize Training Values</a></li>
+  <li><a href="#explore-training-data" id="toc-explore-training-data" class="nav-link" data-scroll-target="#explore-training-data">Explore Training Data</a></li>
+  <li><a href="#evaluate-model-using-cross-validation" id="toc-evaluate-model-using-cross-validation" class="nav-link" data-scroll-target="#evaluate-model-using-cross-validation">Evaluate Model Using Cross-Validation</a></li>
+  <li><a href="#summarize-cross-validation-performance" id="toc-summarize-cross-validation-performance" class="nav-link" data-scroll-target="#summarize-cross-validation-performance">Summarize Cross-Validation Performance</a></li>
   </ul></li>
   <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a>
   <ul class="collapse">
-  <li><a href="#compare-with-a-baseline-model" id="toc-compare-with-a-baseline-model" class="nav-link" data-scroll-target="#compare-with-a-baseline-model">Compare with a baseline model</a></li>
-  <li><a href="#evaluate-on-the-held-out-test-set" id="toc-evaluate-on-the-held-out-test-set" class="nav-link" data-scroll-target="#evaluate-on-the-held-out-test-set">Evaluate on the held-out test set</a></li>
+  <li><a href="#compare-baseline-model" id="toc-compare-baseline-model" class="nav-link" data-scroll-target="#compare-baseline-model">Compare Baseline Model</a></li>
+  <li><a href="#evaluate-on-test-set" id="toc-evaluate-on-test-set" class="nav-link" data-scroll-target="#evaluate-on-test-set">Evaluate on Test Set</a></li>
   </ul></li>
   </ul></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a>
   <ul class="collapse">
-  <li><a href="#compare-predicted-and-actual-selling-prices" id="toc-compare-predicted-and-actual-selling-prices" class="nav-link" data-scroll-target="#compare-predicted-and-actual-selling-prices">Compare predicted and actual selling prices</a></li>
-  <li><a href="#prediction-plot-interpretation" id="toc-prediction-plot-interpretation" class="nav-link" data-scroll-target="#prediction-plot-interpretation">Prediction plot interpretation</a></li>
+  <li><a href="#compare-predicted-and-actual-selling-prices" id="toc-compare-predicted-and-actual-selling-prices" class="nav-link" data-scroll-target="#compare-predicted-and-actual-selling-prices">Compare Predicted and Actual Selling Prices</a></li>
   <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
   </ul></li>
   <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion">Discussion</a></li>
@@ -2302,7 +2301,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <h1>Introduction</h1>
 <p>Used car pricing is much more variable than that of a standard product as feature variation and vehicle depreciation over time both play a role in pricing <span class="citation" data-cites="caglayanakay2018robust">(<a href="#ref-caglayanakay2018robust" role="doc-biblioref">Caglayan Akay et al. 2018</a>)</span>. This is why two car models that appear similar may have significantly different prices that depend on factors such as manufacturing year, odometer reading, make, and model. Dealerships need to be able to price cars competitively to compete in the current market, without sacrificing profits. To bid on and resell a car competitively, a dealership needs an understanding of what features are driving auction prices, what options are competitive, and what buyers are willing to pay.</p>
 <p>Here we ask how accurately machine learning can predict the auction price of a used car using manufacturing year and odometer reading. By answering this question, we can support dealerships in making informed decisions related to bidding on cars in wholesale auctions, which are a large, important source of dealer inventory <span class="citation" data-cites="larsen2021efficiency">(<a href="#ref-larsen2021efficiency" role="doc-biblioref">Larsen 2021</a>)</span>. It can be reasoned that dealerships that consistently overbid on cars are at risk of losing profits that could keep them afloat, while dealerships that consistently underbid can fail to acquire inventory and risk losing business. Informed bidding that reflects trends and remains competitive in the current market can potentially increase turnover and profitability, and information availability has been shown to shape bidding behavior and outcomes in wholesale auto auctions <span class="citation" data-cites="tadelis2015information">(<a href="#ref-tadelis2015information" role="doc-biblioref">Tadelis and Zettelmeyer 2015</a>)</span>.</p>
-<p>To answer this question, we use the dataset <em>Vehicle Sales Data</em> <span class="citation" data-cites="anwar_vehicle_sales">(<a href="#ref-anwar_vehicle_sales" role="doc-biblioref">Anwar, n.d.</a>)</span>, a dataset of wholesale used vehicles sold at auction, including a Manheim Market Report (MMR) benchmark value. A 5,000 row sample from this dataset is used for training and testing in order to reduce computational overhead during the analysis. Each example in the training and test set represents one recorded vehicle sale with its associated features such as manufacturing year and odometer reading, as well as the selling price. The target we want to predict is the selling price of the car measured in US dollars (USD).</p>
+<p>To answer this question, we use the dataset <em>Vehicle Sales Data</em> <span class="citation" data-cites="anwar_vehicle_sales">(<a href="#ref-anwar_vehicle_sales" role="doc-biblioref">Anwar, n.d.</a>)</span>, a dataset of wholesale used vehicles sold at auction, including a Manheim Market Report (MMR) benchmark value. A 5,000-row sample from this dataset is used for training and testing to reduce computational overhead during the analysis. Each example in the training and test sets represents one recorded vehicle sale with its associated features such as manufacturing year and odometer reading, as well as the selling price. The target we want to predict is the selling price of the car measured in US dollars (USD).</p>
 </section>
 <section id="methods" class="level1">
 <h1>Methods</h1>
@@ -2312,15 +2311,15 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </section>
 <section id="modeling-decisions" class="level2">
 <h2 class="anchored" data-anchor-id="modeling-decisions">Modeling Decisions</h2>
-<p>A linear regression model was built to evaluate whether a model could be used to predict the selling price of a used car. Linear regression provides a straightforward, interpretable starting model which can be used to predict selling price as well as understand which features are adding to or detracting from the price. We chose linear regression for its interpretability, while acknowledging that vehicle characteristics may not relate linearly to selling price.</p>
-<p>In order to reduce computational overhead while analyzing the data and building a model, some additional reduction was done on the data. First, a sample of 5,000 rows was made. This was a practical choice to keep the initial analysis manageable and quick to rerun during development and review. A sampling seed of 522 was set for repeatability, then an 80-20 training and testing split was made to produce 4,000 training examples and 1,000 test observations.</p>
-<p>Initial modeling was also simplified by selecting just two of the features to represent the examples: manufacturing year and odometer. These two numeric features were selected as they capture the age and wear of the car and can both plausibly relate to resale price. Both features were treated as numeric as the magnitude of their values is related to selling price as older cars or cars with higher odometer readings tend to have lower selling prices. We did not establish that these are the best predictors or that additional predictors could not have made a more accurate or robust model. Make, model, condition, and other features may provide additional information useful for predicting selling price and could be explored further in a future study.</p>
+<p>A linear regression model was built to evaluate whether we could predict the selling price of a used car. Linear regression provides a straightforward, interpretable starting model that can be used to predict selling price as well as understand which features are adding to or detracting from the price. We chose linear regression for its interpretability, while acknowledging that vehicle characteristics may not relate linearly to selling price.</p>
+<p>To reduce computational overhead while analyzing the data and building a model, some additional reduction was done on the data. First, a sample of 5,000 rows was made. This was a practical choice to keep the initial analysis manageable and quick to rerun during development and review. A sampling seed of 522 was set for repeatability, then an 80-20 training and testing split was made to produce 4,000 training examples and 1,000 test observations.</p>
+<p>Initial modeling was also simplified by selecting just two of the features to represent the examples: manufacturing year and odometer. These two numeric features were selected as they capture the age and wear of the car and can both plausibly relate to resale price. Both features were treated as numeric because older cars or cars with higher odometer readings tend to have lower selling prices. We did not establish that these are the best predictors or that additional predictors could not have made a more accurate or robust model. Make, model, condition, and other features may provide additional information useful for predicting selling price and could be explored further in a future study.</p>
 </section>
 <section id="exploratory-data-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-data-analysis">Exploratory Data Analysis</h2>
-<p>As seen below, exploratory data analysis was performed to evaluate the available features, explore relationships, and find pre-processing requirements. As the original dataset includes some duplicate VINs, a check was done to ensure that there are no vehicles that appear in both the training and test set. Upon inspection, it was noted that there were some null values in the features targeted for modeling, specifically, 2 null odometer readings in the training set. These null values were filled using median imputation as part of preprocessing. As seen in <a href="#fig-price-vs-odometer" class="quarto-xref">Figure 2</a> below, the odometer readings have large outliers, so median imputation handles this when filling the values without adding additional complications.</p>
-<section id="summarize-the-training-values" class="level3">
-<h3 class="anchored" data-anchor-id="summarize-the-training-values">Summarize the training values</h3>
+<p>Exploratory data analysis was performed to evaluate the available features, explore relationships, and find preprocessing requirements. As the original dataset includes some duplicate VINs, a check was done to ensure that there are no vehicles that appear in both the training and test sets. Upon inspection, it was noted that there were some null values in the features targeted for modeling, specifically 2 null odometer readings in the training set. These null values were filled using median imputation as part of preprocessing. As seen in <a href="#fig-price-vs-odometer" class="quarto-xref">Figure 2</a> below, the odometer readings have large outliers. Median imputation is used as it is fairly stable with large outliers when filling the values without adding additional complications.</p>
+<section id="summarize-training-values" class="level3">
+<h3 class="anchored" data-anchor-id="summarize-training-values">Summarize Training Values</h3>
 <div class="cell" data-execution_count="2">
 <div id="tbl-summary-stats" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2410,8 +2409,8 @@ Table 1: Summary statistics of the numeric features in the training dataset.
 </div>
 <p>The training data contain 4,000 vehicles, and 2 are missing an odometer reading.</p>
 </section>
-<section id="explore-the-training-data" class="level3">
-<h3 class="anchored" data-anchor-id="explore-the-training-data">Explore the training data</h3>
+<section id="explore-training-data" class="level3">
+<h3 class="anchored" data-anchor-id="explore-training-data">Explore Training Data</h3>
 <p>The figures below use the training data only. The test set was not used for any exploration.</p>
 <div id="fig-selling-dist" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
@@ -2423,7 +2422,6 @@ Figure 1: Distribution of selling prices in the training data (n = 4,000).
 </figcaption>
 </figure>
 </div>
-<p>The distribution is right-skewed, with a median of 12,200 USD and 75% of cars selling for 18,400 USD or less. A few cars sold for much more, up to 121,000 USD.</p>
 <div id="fig-price-vs-odometer" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-price-vs-odometer-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2434,7 +2432,6 @@ Figure 2: Selling price against odometer reading for 3,998 training cars.
 </figcaption>
 </figure>
 </div>
-<p>Each point is one car, and the 2 cars with a missing odometer reading are not shown. Points are semi-transparent so that dense areas are visible. Price drops quickly over the first 100,000 miles and then levels off, so the relationship is curved rather than linear.</p>
 <div id="fig-price-by-year" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-price-by-year-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2445,11 +2442,10 @@ Figure 3: Selling price by manufacturing year in the training data (n = 4,000).
 </figcaption>
 </figure>
 </div>
-<p>Each box covers the middle 50% of prices for that year, the orange line is the median, and the dots are outliers. Median price generally rises with manufacturing year, from no more than 1,475 USD for every year from 1991 to 2000 to about 21,495 USD for 2015, and prices vary much more for newer cars. Years before 2000 have very few cars (77 in total), and 2015 has only 63, so those boxes rest on little data.</p>
-<p>Selling prices are right-skewed (<a href="#fig-selling-dist" class="quarto-xref">Figure 1</a>). Price falls quickly as the odometer reading rises and then levels off, so the relationship is curved (<a href="#fig-price-vs-odometer" class="quarto-xref">Figure 2</a>). Median price generally rises with manufacturing year and varies much more for newer cars (<a href="#fig-price-by-year" class="quarto-xref">Figure 3</a>). In total, 15 training cars have an odometer reading below 100 miles, which looks unusual for used cars. The curved pattern suggests that a straight-line model will not fit these data perfectly.</p>
+<p>As we can see in <a href="#fig-selling-dist" class="quarto-xref">Figure 1</a> the distribution is right-skewed, with a median of 12,200 USD and 75% of cars selling for 18,400 USD or less. A few cars sold for much more, up to 121,000 USD. In <a href="#fig-price-vs-odometer" class="quarto-xref">Figure 2</a> each point is one car, and the 2 cars with a missing odometer reading are not shown. Points are semi-transparent so that dense areas are visible. Price drops quickly over the first 100,000 miles and then levels off, so the relationship is curved rather than linear. In <a href="#fig-price-by-year" class="quarto-xref">Figure 3</a> each box covers the middle 50% of prices for that year, the orange line is the median, and the dots are outliers. Median price generally rises with manufacturing year, from no more than 1,475 USD for every year from 1991 to 2000 to about 21,495 USD for 2015, and prices vary much more for newer cars. Years before 2000 have very few cars (77 in total), and 2015 has only 63, so those boxes rest on little data.</p>
 </section>
-<section id="evaluate-the-model-using-cross-validation" class="level3">
-<h3 class="anchored" data-anchor-id="evaluate-the-model-using-cross-validation">Evaluate the model using cross-validation</h3>
+<section id="evaluate-model-using-cross-validation" class="level3">
+<h3 class="anchored" data-anchor-id="evaluate-model-using-cross-validation">Evaluate Model Using Cross-Validation</h3>
 <div class="cell" data-execution_count="3">
 <div id="tbl-regression-cv-folds" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2512,7 +2508,7 @@ Table 2: Cross-validation performance of the regression model across five folds
 </div>
 </section>
 <section id="summarize-cross-validation-performance" class="level3">
-<h3 class="anchored" data-anchor-id="summarize-cross-validation-performance">Summarize cross-validation performance</h3>
+<h3 class="anchored" data-anchor-id="summarize-cross-validation-performance">Summarize Cross-Validation Performance</h3>
 <div class="cell" data-execution_count="4">
 <div id="tbl-regression-cv-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2559,11 +2555,11 @@ Table 3: Summary of cross-validation performance (mean and standard deviation a
 </section>
 <section id="analysis" class="level2">
 <h2 class="anchored" data-anchor-id="analysis">Analysis</h2>
-<p>Five-fold cross-validation was used to validate the model during development, with performance measured by MAE and R² prior to a final model being built. No changes were made to the model after the initial cross-validation, but if needed, it would have allowed us to evaluate and tune the hyperparameters.</p>
+<p>Five-fold cross-validation was used to validate the model during development, with performance measured by MAE and R². No changes were made to the model after the initial cross-validation.</p>
 <p>Using manufacturing year and odometer readings, the linear regression model achieved a mean cross-validation MAE of approximately 5,230 USD and a mean R² of 0.415. These results indicate that the model captures some variation in selling prices, but substantial prediction error remains. Performance was relatively consistent across the five folds.</p>
-<p>The final model was evaluated on the held-out test set using MAE and R² evaluation metrics for direct comparison with the results of the cross-validation testing. MAE expresses average absolute prediction error in the same units as selling price which makes it easy to interpret for our purposes. R² tells us what percentage of the variation in used vehicle selling price the chosen features account for. To validate the output and understand model performance, we also compared against a median baseline using the same five cross-validation folds. The median baseline was chosen as a simple benchmark to determine whether using manufacturing year and odometer reading improves predicted price.</p>
-<section id="compare-with-a-baseline-model" class="level3">
-<h3 class="anchored" data-anchor-id="compare-with-a-baseline-model">Compare with a baseline model</h3>
+<p>The final model was evaluated on the held-out test set using MAE and R² for direct comparison with the results of the cross-validation testing. MAE expresses average absolute prediction error in the same units as selling price, which makes it easy to interpret for our purposes. R² tells us what proportion of the variation in used vehicle selling price the chosen features account for. To understand model performance, we also compared against a median baseline using the same five cross-validation folds. The median baseline was chosen as a simple benchmark to determine whether using manufacturing year and odometer reading improves predicted price.</p>
+<section id="compare-baseline-model" class="level3">
+<h3 class="anchored" data-anchor-id="compare-baseline-model">Compare Baseline Model</h3>
 <div class="cell" data-execution_count="5">
 <div id="tbl-model-comparison" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2608,8 +2604,8 @@ Table 4: Comparison of mean cross-validation performance between the median bas
 </div>
 <p>The linear regression model outperformed the median baseline, reducing mean cross-validation MAE from 7,092.95 USD to 5,229.50 USD, an improvement of approximately 26.3%. This suggests that manufacturing year and odometer readings provide useful information for predicting selling prices, although substantial prediction error remains.</p>
 </section>
-<section id="evaluate-on-the-held-out-test-set" class="level3">
-<h3 class="anchored" data-anchor-id="evaluate-on-the-held-out-test-set">Evaluate on the held-out test set</h3>
+<section id="evaluate-on-test-set" class="level3">
+<h3 class="anchored" data-anchor-id="evaluate-on-test-set">Evaluate on Test Set</h3>
 <div class="cell" data-execution_count="6">
 <div id="tbl-regression-performance" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -2654,7 +2650,7 @@ Table 5: Test set performance of the linear regression model.
 <h1>Results</h1>
 <p>When the linear regression model was evaluated on the held-out test set, it achieved an MAE of 5,319.82 USD and an R² of approximately 0.40. These results were close to the cross-validation estimates, suggesting consistent predictive performance on held-out observations. Although manufacturing year and odometer readings provide useful predictive information, substantial error remains. Evaluation was restricted to vehicles with recorded selling prices.</p>
 <section id="compare-predicted-and-actual-selling-prices" class="level2">
-<h2 class="anchored" data-anchor-id="compare-predicted-and-actual-selling-prices">Compare predicted and actual selling prices</h2>
+<h2 class="anchored" data-anchor-id="compare-predicted-and-actual-selling-prices">Compare Predicted and Actual Selling Prices</h2>
 <div id="fig-predicted-vs-actual" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-predicted-vs-actual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2665,11 +2661,7 @@ Figure 4: Predicted versus actual vehicle selling prices in the test dataset.
 </figcaption>
 </figure>
 </div>
-<p>The red dashed line represents perfect predictions, where predicted prices equal actual prices. Points further from this line indicate larger prediction errors. The model tends to overestimate lower-priced vehicles and underestimate higher-priced vehicles, suggesting that predictions are concentrated within a narrower price range than the actual selling prices.</p>
-</section>
-<section id="prediction-plot-interpretation" class="level2">
-<h2 class="anchored" data-anchor-id="prediction-plot-interpretation">Prediction plot interpretation</h2>
-<p>The model tends to overestimate some lower-priced vehicles and underestimate higher-priced vehicles. Predictions occupy a narrower range than actual selling prices, with particularly large errors for expensive vehicles. Some predictions are negative, which is unrealistic for selling prices. These patterns suggest that a linear model using only year and odometer readings does not adequately capture the full variation in vehicle prices.</p>
+<p>In <a href="#fig-predicted-vs-actual" class="quarto-xref">Figure 4</a> the red dashed line represents perfect predictions, where predicted prices equal actual prices. Points further from this line indicate larger prediction errors. The model tends to overestimate some lower-priced vehicles and underestimate higher-priced vehicles. Predictions occupy a narrower range than actual selling prices, with particularly large errors for expensive vehicles. Some predictions are negative, which is unrealistic for selling prices. These patterns suggest that a linear model using only year and odometer readings does not adequately capture the full variation in vehicle prices.</p>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
@@ -2679,8 +2671,8 @@ Figure 4: Predicted versus actual vehicle selling prices in the test dataset.
 <section id="discussion" class="level1">
 <h1>Discussion</h1>
 <p>Linear regression using vehicle manufacturing year and odometer readings achieved a test MAE of approximately 5,319.82 USD. This means that, on average, the model’s predicted selling prices are off by over 5,000 USD from the actual selling prices. Based on <a href="#fig-selling-dist" class="quarto-xref">Figure 1</a>, our distribution of selling prices is right-skewed, with more than half of the cars in the training data sold for under 20,000 USD. Considering this, an MAE of 5,319.82 USD is quite large. For a dealership, an error of this size on a car near the median price of 12,200 USD could mean overpaying at auction and losing profit on resale, or underbidding and missing out on inventory. However, the median baseline had a mean MAE of about 7,092.95 USD in cross-validation, so this is still an improvement.</p>
-<p>The test R² was approximately 0.40, meaning the model explains around 40% of the variation in selling prices in the test data. This is a good start but still does not account for about 60% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression <span class="citation" data-cites="lin2025predicting wei2026used">(<a href="#ref-lin2025predicting" role="doc-biblioref">Lin 2024</a>; <a href="#ref-wei2026used" role="doc-biblioref">Wei 2026</a>)</span>. Using a non-linear model is also supported by our exploratory data analysis, which found a curved relationship between odometer readings and selling prices, which might account for some of the prediction error when using a linear model. Further, we can see that the cross-validation performance was similar to the test performance. This suggests that the predictive validation estimates were reasonably consistent.</p>
-<p>The model improved on the median baseline, reducing cross-validation MAE by approximately 26.3%. However, that does not mean that our model is useful in practice. For a dealership, the model could serve as a rough starting point, for example to flag cars whose prices are far from what their year and odometer reading would suggest, but its errors are too large to set a bid on its own. Since overbidding cuts into profits and underbidding costs inventory, more accurate predictions could directly support more competitive bidding at wholesale auctions. What these tests ultimately show us is that while our model is better than the baseline, there are still improvements that could be made that would allow for more accurate, robust predictions.</p>
+<p>The test R² was approximately 0.40, meaning the model explains around 40% of the variation in selling prices in the test data. This is a good start but still does not account for about 60% of the variation in the selling prices. Adding additional features or using more flexible models, such as tree-based ensembles or neural networks, could help to close this gap, as previous studies of used car prices have found that these approaches outperform linear regression <span class="citation" data-cites="lin2025predicting wei2026used">(<a href="#ref-lin2025predicting" role="doc-biblioref">Lin 2024</a>; <a href="#ref-wei2026used" role="doc-biblioref">Wei 2026</a>)</span>. Using a non-linear model is also supported by our exploratory data analysis, which found a curved relationship between odometer readings and selling prices. This might account for some of the prediction error when using a linear model. Further, we can see that the cross-validation performance was similar to the test performance. This suggests that the cross-validation and test results were reasonably consistent.</p>
+<p>The model improved on the median baseline, reducing cross-validation MAE by approximately 26.3%. However, that does not mean that our model is useful in practice. For a dealership, the model could serve as a rough starting point, for example to flag cars whose prices are far from what their year and odometer reading would suggest, but its errors are too large to set a bid on its own. Since overbidding cuts into profits and underbidding costs inventory, more accurate predictions could directly support more competitive bidding at wholesale auctions. Ultimately, while our model is better than the baseline, there are still improvements that could be made that would allow for more accurate, robust predictions.</p>
 </section>
 <section id="conclusion" class="level1">
 <h1>Conclusion</h1>
