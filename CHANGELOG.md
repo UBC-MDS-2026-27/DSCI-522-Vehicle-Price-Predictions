@@ -10,7 +10,8 @@
     Fix: Expanded Discussion and Conclusion sections of the analysis report to link back to application domain([#79](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/79))
 - **TA, Milestone 1:** "There were many spelling or grammatical errors. They did not impact the understanding of the document: "models predicted" should be "model's predicted"; "the results … was" should be "were"; "used vehicles sales"; "cross validation" and "cross-validation" are both used; British and American spelling are mixed ("Summarise", "organisation" vs. "modeling", "analyzing"), etc."
     Fix: Corrected spelling and grammar mistakes and updated to use consistent American spelling. ([#83](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/83))
-
+- **TA, Milestone 1:** "The 'Project organisation' table leaves out index.html, which is in the root."
+    Fix: The README project organization table now lists the publication copy at its current location, `docs/index.html`. ([README entry](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/blob/e7dec43/README.md#L133))
 
 ## Fixes from peer feedback
 
