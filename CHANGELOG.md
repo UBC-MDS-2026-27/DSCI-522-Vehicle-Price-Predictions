@@ -21,8 +21,8 @@
 - **Peer review (reviewer: @GritHub404):** Readers would like to see the references linked to the sources in text so they can checkout the data for themselves.
     Updated references to link directly to sources. ([#71](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/71))
 - **Peer review (reviewers: @abdullahNaeem202 and @lymine1996):** Several references in bibliography lack DOIs or complete publication metadata. 
-    Found DOIs and additional metadata for some references, some could not be updated. ([]())
+    Found DOIs and additional metadata for some references, some could not be updated. ([#84](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/84))
 - **Peer review (reviewer: @abdullahNaeem202):** Line 10 lists your names. I would suggest adding your affiliations.
-    Added affiliations and names to header of analysis document. ([]())
+    Added affiliations and names to header of analysis document. ([#84](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/84))
 - **Peer review (reviewer: @lymine1996):** Document how to run the test suite in README.md.
     Updated Makefile with command for running test suite and documented in README.md. ([#77](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/77) [#75](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/75))
