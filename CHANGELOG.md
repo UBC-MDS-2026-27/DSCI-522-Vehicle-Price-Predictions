@@ -16,8 +16,8 @@
 
 - **Peer review (reviewer: @abdullahNaeem202):** The modelling script keeps its logic in one function; smaller functions would make it easier to test.
   Extracted three documented modelling helpers into `src/`, integrated them into the CLI, and added 40 pytest cases covering normal, edge, and invalid inputs. ([#74](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/74))
-- **Peer review (reviewer: @abdullahNaeem202):** Several values are typed into text, recommend reding from results CSVs to update automatically.
-    Updated numric values in anlysis document to use inline python to reference values from CSV imports instead of manual values. ([#71](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/71))
+- **Peer review (reviewer: @abdullahNaeem202):** Several values are typed into text, recommend reading from results CSVs to update automatically.
+    Updated numeric values in analysis document to use inline python to reference values from CSV imports instead of manual values. ([#71](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/71))
 - **Peer review (reviewer: @GritHub404):** Readers would like to see the references linked to the sources in text so they can checkout the data for themselves.
     Updated references to link directly to sources. ([#71](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/71))
 - **Peer review (reviewers: @abdullahNaeem202 and @lymine1996):** Several references in bibliography lack DOIs or complete publication metadata. 
