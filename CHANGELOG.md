@@ -7,7 +7,7 @@
 - **TA, Milestone 1:** "Does not discuss importance or limitations of findings: It doesn't say why the question matters."
     Fix: Expanded Limitations and Discussion sections of analysis report. ([#78](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/78))
 - **TA, Milestone 1:** "Findings from project are not linked back to the application domain: the findings aren't linked back to the domain. Dealerships and auctions motivate the intro but never come back; "does not mean that our model is useful in practice" needs to say what it means for a dealer."
-    Fix: Expanded Discussion and Conclusion sections of the analysis report to link back to application domain([#79](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/79))
+    Fix: Expanded Discussion and Conclusion sections of the analysis report to link back to application domain ([#79](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/79))
 - **TA, Milestone 1:** "There were many spelling or grammatical errors. They did not impact the understanding of the document: "models predicted" should be "model's predicted"; "the results … was" should be "were"; "used vehicles sales"; "cross validation" and "cross-validation" are both used; British and American spelling are mixed ("Summarise", "organisation" vs. "modeling", "analyzing"), etc."
     Fix: Corrected spelling and grammar mistakes and updated to use consistent American spelling. ([#83](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/83))
 
@@ -25,4 +25,4 @@
 - **Peer review (reviewer: @abdullahNaeem202):** "Line 10 lists your names. I would suggest adding your affiliations."
     Fix: Added affiliations and names to header of analysis document. ([#84](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/84))
 - **Peer review (reviewer: @lymine1996):** "Document how to run the test suite in README.md."
-    Fix: Updated Makefile with command for running test suite and documented in README.md. ([#77](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/77) [#75](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/75))
+    Fix: Updated Makefile with command for running test suite and documented in README.md. ([#77](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/77), [#75](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/75))
