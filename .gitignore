@@ -9,3 +9,6 @@ analysis/*.html
 analysis/*_files/
 .pytest_cache/
 .quarto/
+
+# left behind if a Quarto render fails
+**/*.quarto_ipynb
