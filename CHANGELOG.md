@@ -13,7 +13,7 @@
 - **TA, Milestone 1:** "The 'Project organisation' table leaves out index.html, which is in the root."
     Fix: The README project organization table now lists the publication copy at its current location, `docs/index.html`. ([README entry](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/blob/e7dec43/README.md#L133))
 - **TA, Milestone 1:** "Table 2 isn't rounded digit-wise, headers use R_squared and sellingprice, and raw print() and dtype output appears in the report."
-    Fix: Rounded displayed table values and replaced raw column names with readable labels. The report presents saved analysis results without console diagnostics. ([report source](analysis/vehicle-price-prediction.qmd))
+    Fix: Rounded displayed table values and replaced raw column names with readable labels. The report presents saved analysis results without console diagnostics. ([#93](https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions/pull/93))
 
 ## Fixes from peer feedback
 
