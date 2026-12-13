@@ -1,0 +1,19 @@
+---
+title: "About"
+format: html
+---
+
+We are three students in the UBC Master of Data Science program and the authors of this project.
+
+## [Jerry John Doviavu](https://github.com/Jerry-John-Doviavu)
+
+I’m Jerry John Doviavu, a Master of Data Science student at the University of British Columbia, with a background in BSc ICT(Information and Communication Technology) Education from the University of Education, Winneba, Ghana. Having been a professional teacher with a decade of experience, I’m especially interested in using data science to improve education and help public institutions make fairer, better-informed decisions.
+
+
+## [Vaibhav Sharma](https://github.com/vaibhavshharma)
+
+Hi, I'm Vaibhav Sharma. I completed my Bachelor's in Information Technology at Maharaja Agrasen Institute of Technology in New Delhi, and I'm now pursuing my Master's in Data Science at the University of British Columbia in Vancouver. Before my Master's, I worked as a Data Analyst at Soham Pharmaceutical for three years, analyzing sales and procurement data and building dashboards with SQL, Excel, Tableau and Power BI to help the business make better decisions. Alongside my studies, I work on a contract basis with Solumn AI on AI training and safety evaluation. I evaluate AI conversations against behavior policies and test vision-language models with image-based prompt injections. I enjoy working with data and AI, and I'm always looking for new opportunities to learn and grow in this space.
+
+## [Ceilidh Torrance](https://github.com/ceilidhtorrance)
+
+I am a Computer Science graduate from the University of Victoria with five years of experience working as a Marketing Software Consultant. I am currently pursuing my Master of Data Science at UBC, combining my background in technology and industry experience with my growing passion for data science.

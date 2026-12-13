@@ -8,14 +8,14 @@ Small typos or grammatical errors in documentation may be edited directly using
 the GitHub web interface, so long as the changes are made in the _source_ file.
 
 *  YES: you edit the Quarto source file `analysis/vehicle-price-prediction.qmd`.
-*  NO: you edit the rendered `analysis/vehicle-price-prediction.html` or `docs/index.html`.
+*  NO: you edit the built website in the `docs/` folder.
 
 Even a typo fix made in the GitHub web editor needs a branch and a reviewed pull request.
 When GitHub asks where to commit, choose **Create a new branch for this commit and start a pull request**,
 not "Commit directly to the main branch",
 and ask a teammate to review the pull request before it is merged (see the pull request process below).
-The published report only changes after someone runs `make all`, which re-renders the report and copies it to `docs/index.html`
-(see "Publishing the report").
+The published website only changes after someone runs `make all`, which rebuilds the website in `docs/`
+(see "Publishing the website").
 
 ### Prerequisites
 
@@ -181,7 +181,7 @@ docker compose run --rm analysis-env make all
 
 `make all` only reruns the steps whose input data or scripts have changed.
 To delete everything the analysis made and start again, run `make clean`
-(it keeps `docs/`). To run the tests, run `make test`.
+(it also deletes `docs/`, which `make all` builds again). To run the tests, run `make test`.
 
 ### Adding or updating a package
 
@@ -211,30 +211,29 @@ Then merge the branch into `main` in a pull request.
 The merge builds the image once more and commits a new tag to `main`.
 When that run finishes, everyone runs `git pull` on `main`, `docker compose pull`, and `docker compose up -d` again, and reconnects Positron.
 
-### Publishing the report
+### Publishing the website
 
-The report on GitHub Pages is a copy of the rendered report in `docs/index.html`.
-`make all` renders the report and copies it there (its last step is `make publish`).
-The rendered `analysis/vehicle-price-prediction.html` is not committed:
-it is made by `make all` and listed in `.gitignore`.
-After running `make all`, commit and push only `docs/index.html`:
+The website on GitHub Pages is the built website in the `docs/` folder:
+a homepage, the report as HTML and PDF, and an About page.
+`make all` builds it (its last step is `make publish`).
+After running `make all`, commit and push the `docs/` folder:
 
 ``` bash
 docker compose run --rm analysis-env make all
-git add docs/index.html
-git commit -m "Update the rendered report"
+git add docs
+git commit -m "Update the website"
 git push
 ```
 
 Do this on a branch, as described in the pull request process below, and push that branch instead of `main`.
 Pushing the branch does not change the published report.
-The website only updates after the following steps:
+The live website only updates after the following steps:
 
 1. Open a pull request from your branch into `main`.
 2. A teammate reviews and approves it.
 3. Merge it into `main`.
 4. Wait a few minutes for GitHub Pages to deploy. You can watch the **pages build and deployment** run in the Actions tab.
-5. Open https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/ and check that the new report shows in full, with its figures.
+5. Open https://ubc-mds-2026-27.github.io/DSCI-522-Vehicle-Price-Predictions/ and check that the homepage, the report (HTML and PDF), and the About page show in full, with the figures.
 
 The report is one self-contained HTML file (`embed-resources: true`), so it still shows its figures and styling after you copy it.
 

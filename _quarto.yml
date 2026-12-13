@@ -1,0 +1,22 @@
+project:
+  type: website
+  output-dir: docs
+  render:          # keeps files like CONTRIBUTING.md out of the website
+    - index.qmd
+    - about.qmd
+    - analysis/vehicle-price-prediction.qmd
+
+website:
+  title: "Predicting Vehicle Selling Prices"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: analysis/vehicle-price-prediction.qmd
+        text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/DSCI-522-Vehicle-Price-Predictions
+        aria-label: GitHub repository

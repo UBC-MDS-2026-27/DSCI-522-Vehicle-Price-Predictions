@@ -15,6 +15,9 @@ format:
     toc: true
     toc-depth: 3
     embed-resources: true
+  typst:
+    toc: true
+    toc-depth: 3
 jupyter: python3
 bibliography: references.bib
 execute:
@@ -137,11 +140,11 @@ summary_stats.rename(
 
 The figures below use the training data only. The test set was not used for any exploration.
 
-![Distribution of selling prices in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-distribution-figure1.png){#fig-selling-dist width=80%}
+![Distribution of selling prices in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-distribution-figure1.png){#fig-selling-dist width=80% fig-alt="Histogram of vehicle selling prices in the training data. Most cars sold for lower prices, and a long tail of expensive cars stretches to the right."}
 
-![Selling price against odometer reading for `{python} n_odo_text` training cars.](../results/selling-price-vs-odometer-figure2.png){#fig-price-vs-odometer width=80%}
+![Selling price against odometer reading for `{python} n_odo_text` training cars.](../results/selling-price-vs-odometer-figure2.png){#fig-price-vs-odometer width=80% fig-alt="Scatter plot of selling price against odometer reading. Prices fall steeply at low odometer readings and then level off, so the pattern is curved."}
 
-![Selling price by manufacturing year in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-by-year-figure3.png){#fig-price-by-year width=75%}
+![Selling price by manufacturing year in the training data (n = `{python} fmt(n_train)`).](../results/selling-price-by-year-figure3.png){#fig-price-by-year width=75% fig-alt="Box plots of selling price for each manufacturing year. The median price, shown as an orange line, rises for newer cars, and prices vary much more for newer cars."}
 
 As we can see in @fig-selling-dist the distribution is right-skewed, with a median of `{python} median_price_text` USD and a third quartile of `{python} q3_price_text` USD. A few cars sold for much more, up to `{python} max_price_text` USD. In @fig-price-vs-odometer each point is one car, and the `{python} n_odo_missing_text` cars with a missing odometer reading are not shown. Points are semi-transparent so that dense areas are visible. Price drops quickly at low odometer readings and then levels off, so the relationship is curved rather than linear. In @fig-price-by-year each box covers the middle half of prices for that year, the orange line is the median, and the dots are outliers. Median price generally rises with manufacturing year, from no more than `{python} early_median_max_text` USD for every year from `{python} first_year` to 2000 to about `{python} latest_median_text` USD for `{python} latest_year`, and prices vary much more for newer cars. Years before 2000 have very few cars (`{python} n_pre2000_text` in total), and `{python} latest_year` has only `{python} n_latest_year_text`, so those boxes rest on little data.
 
@@ -211,7 +214,7 @@ As shown in @tbl-regression-performance, when the linear regression model was ev
 
 ## Compare Predicted and Actual Selling Prices
 
-![Predicted versus actual vehicle selling prices in the test dataset.](../results/predicted-vs-actual-figure4.png){#fig-predicted-vs-actual width=70%}
+![Predicted versus actual vehicle selling prices in the test dataset.](../results/predicted-vs-actual-figure4.png){#fig-predicted-vs-actual width=70% fig-alt="Scatter plot of predicted against actual selling prices for the test data, with a red dashed line for perfect predictions. Predictions cover a narrower range than the actual prices, and expensive cars are underestimated."}
 
 In @fig-predicted-vs-actual the red dashed line represents perfect predictions, where predicted prices equal actual prices. Points further from this line indicate larger prediction errors. The model tends to overestimate some lower-priced vehicles and underestimate higher-priced vehicles. Predictions occupy a narrower range than actual selling prices, with particularly large errors for expensive vehicles. Some predictions are negative, which is unrealistic for selling prices. These patterns suggest that a linear model using only year and odometer readings does not adequately capture the full variation in vehicle prices.
 
