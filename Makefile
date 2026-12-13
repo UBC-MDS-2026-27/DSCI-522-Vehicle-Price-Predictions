@@ -87,7 +87,7 @@ $(MODEL_OUTPUTS) &: scripts/model_and_evaluate.py $(MODEL_SRC) $(TRAIN_DATA) $(T
 # 5. Render the report. It shows every table and figure from steps 3 and 4
 #    and cites references.bib, so it is rebuilt when the .qmd, the .bib or
 #    any of those files changes.
-$(REPORT_HTML): $(REPORT_QMD) $(REPORT_BIB) $(EDA_OUTPUTS) $(MODEL_OUTPUTS)
+$(REPORT_HTML): $(REPORT_QMD) $(REPORT_BIB) $(TRAIN_DATA) $(TEST_DATA) $(EDA_OUTPUTS) $(MODEL_OUTPUTS)
 	uv run --locked quarto render $(REPORT_QMD)
 
 # 6. Publish: copy the rendered report to docs/index.html, which GitHub
