@@ -5,7 +5,9 @@
 #   docker compose run --rm analysis-env make clean    # start again from scratch
 #   docker compose run --rm analysis-env make test     # run the tests
 #
-# Make only reruns a step when its input data or its scripts have changed.
+# `make all` builds everything: it downloads the data, runs the analysis and
+# renders the whole website (homepage, report as HTML and PDF, about page)
+# into docs/. Make only reruns a step when its inputs have changed.
 # Our Dockerfile does not put the uv environment on the PATH, so every
 # command starts with `uv run --locked`.
 
@@ -38,13 +40,20 @@ MODEL_SRC       = src/evaluate_predictions.py \
 
 REPORT_QMD      = analysis/vehicle-price-prediction.qmd
 REPORT_BIB      = analysis/references.bib
-REPORT_HTML     = analysis/vehicle-price-prediction.html
+
+# The other files the website is built from (README.md is included in the
+# homepage, and .nojekyll tells GitHub Pages to publish the files as they are)
+SITE_SOURCES    = _quarto.yml index.qmd about.qmd README.md .nojekyll
 
 # --- Phony targets: names for groups of steps, not files ------------------
 
 .PHONY: all publish test clean
 
-# `make all` runs the whole analysis, from download to the published report.
+# If a command fails partway, delete the file it was making. Otherwise a
+# half-built docs/index.html would make the next `make` say nothing is to do.
+.DELETE_ON_ERROR:
+
+# `make all` runs the whole analysis, from download to the finished website.
 all: publish
 
 # --- Pipeline steps, in the order they run --------------------------------
@@ -84,20 +93,16 @@ $(MODEL_OUTPUTS) &: scripts/model_and_evaluate.py $(MODEL_SRC) $(TRAIN_DATA) $(T
 	    --results-dir results \
 	    --cv-folds 5
 
-# 5. Render the report. It shows every table and figure from steps 3 and 4
-#    and cites references.bib, so it is rebuilt when the .qmd, the .bib or
-#    any of those files changes.
-$(REPORT_HTML): $(REPORT_QMD) $(REPORT_BIB) $(TRAIN_DATA) $(TEST_DATA) $(EDA_OUTPUTS) $(MODEL_OUTPUTS)
-	uv run --locked quarto render $(REPORT_QMD)
-
-# 6. Publish: copy the rendered report to docs/index.html, which GitHub
-#    Pages serves. Commit and push docs/ after this step.
+# 5. Build the website. `quarto render` renders every page listed in
+#    _quarto.yml (the homepage, the report as HTML and PDF, and the about
+#    page) into docs/. The report shows every table and figure from steps 3
+#    and 4 and cites references.bib, and the homepage includes README.md, so
+#    the website is rebuilt when any of those files changes. Commit and push
+#    docs/ after this step: GitHub Pages serves the website from there.
 publish: docs/index.html
 
-docs/index.html: $(REPORT_HTML)
-	mkdir -p docs
-	cp $(REPORT_HTML) docs/index.html
-	touch docs/.nojekyll
+docs/index.html: $(SITE_SOURCES) $(REPORT_QMD) $(REPORT_BIB) $(TRAIN_DATA) $(TEST_DATA) $(EDA_OUTPUTS) $(MODEL_OUTPUTS)
+	uv run --locked quarto render
 
 # --- Tests ------------------------------------------------------------------
 
@@ -109,9 +114,8 @@ test:
 
 # --- Start again from scratch ----------------------------------------------
 
-# `make clean` deletes everything the pipeline made, so `make all` starts
-# fresh. It keeps docs/ because GitHub Pages serves the report from there
-# (the next `make all` replaces it).
+# `make clean` deletes everything `make all` creates, including the website
+# in docs/, so the next `make all` starts fresh. (Quarto's cache folder
+# .quarto/ is also removed.)
 clean:
-	rm -rf data/raw/car_prices.csv data/processed results
-	rm -rf $(REPORT_HTML) analysis/vehicle-price-prediction_files
+	rm -rf data results docs .quarto
